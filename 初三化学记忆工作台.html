@@ -227,12 +227,13 @@ nav.tabs a .badge{background:var(--accent);color:#fff;font-size:10px;min-width:1
 <body>
 <header class="top">
   <div class="head-inner">
-    <div class="logo">🧪 化学记忆工作台<span class="lab">初三 · 上册</span></div>
+    <div class="logo">🧪 化学记忆工作台<span class="lab" id="verBadge">九上</span></div>
     <div class="head-progress">
       <div class="bar"><i id="hdrBar" style="width:0%"></i></div>
       <div class="txt"><span id="hdrTxt">0/0</span><span id="hdrHint">先理解，再记忆</span></div>
     </div>
     <div class="head-tools">
+      <button class="icon-btn" id="verBtn" title="切换教材版本">📖</button>
       <button class="icon-btn" id="fontMinus" title="减小字号">A−</button>
       <button class="icon-btn" id="fontPlus" title="增大字号">A+</button>
     </div>
@@ -782,6 +783,331 @@ const CURRICULUM = [
 }
 ];
 
+
+
+/* ============================================================
+   九年级下册（人教版）——金属、溶液、酸碱盐、化学与生活
+   ============================================================ */
+const CURRICULUM_DOWN = [
+{
+  id:'u8', n:'八', t:'金属和金属材料', s:'从铁锅到航天材料', e:'⚙️',
+  topics:[
+  {
+    id:'u8t1', t:'金属材料与合金', tag:'材料 · 结构决定性能',
+    scene:'为什么锅用铁、电线用铜、戒指用金？为什么纯金太软不能做首饰，要掺点别的金属？答案就藏在金属内部的"原子排列"里。',
+    und:[
+      {h:'金属的共性（物理性质）', d:'常温下大多是固体（汞 Hg 是液体）、有<b>金属光泽</b>、<b>导电导热</b>、有<b>延展性</b>（能拉成丝、压成片）。不同金属差别也大：银铜导电最好但贵，铁铝便宜常用。'},
+      {h:'合金：金属的"升级组合"', d:'合金是在金属中熔合其他金属或非金属形成的<b>具有金属特性的混合物</b>。理解为什么合金更硬：纯金属里原子排列规则，受力容易"滑开"（软）；合金里掺入了大小不同的原子，排列被打乱，不容易滑动→<b>更硬</b>。'},
+      {h:'常见合金与用途', d:'<b>钢</b>：铁碳合金（含碳 0.03%~2%），比纯铁硬且抗腐蚀，做建材、工具、锅；<b>生铁</b>：铁碳合金含碳 2%~4.3%，硬而脆；<b>铝合金</b>：轻而硬，飞机、门窗；<b>钛合金</b>：与人体相容性好，人造关节、航天。'},
+      {h:'记住这个规律', d:'合金的<b>硬度一般比纯金属大，熔点一般比纯金属低</b>（焊锡熔点低才能用来焊接）。'}
+    ],
+    dis:[{t:'易错点', rows:[
+      ['合金是纯净物吗', '不是！合金是混合物（含多种成分）'],
+      ['生铁和钢的区别', '都是铁碳合金，区别在含碳量'],
+      ['纯金属一定比合金好', '不一定，合金常更硬、更耐腐蚀'],
+      ['常温下金属都是固体', '错！汞（水银）是液体']
+    ]}],
+    mem:[{h:'一句话总结', d:'"<b>纯金属软、合金硬；钢是铁碳合金，含碳量不同分生铁和钢。</b>"<br>合金的原子排列"乱"，反而更结实——这是理解关键。'}],
+    checks:[
+      {q:'下列物质属于合金的是（　）', type:'choice', opts:['铁','钢','金刚石','水银'], a:'B', e:'钢是铁碳合金；铁是纯金属；水银是金属汞（单质）；金刚石是碳单质。'},
+      {q:'合金的硬度一般比组成它的纯金属（　）', type:'choice', opts:['大','小','相同','无法比较'], a:'A', e:'合金中不同原子打乱了纯金属规则的排列，不易滑动，硬度更大。'},
+      {q:'判断：常温下，金属都是固体。', type:'judge', a:'错', e:'汞（水银）在常温下是液态金属。'}
+    ]
+  },
+  {
+    id:'u8t2', t:'金属的化学性质与活动性顺序', tag:'规律 · 谁更"活泼"',
+    scene:'为什么金戒指戴十年还锃亮，铁锅放几天就生锈？因为金属的"活泼程度"天差地别——这就是金属活动性顺序。',
+    und:[
+      {h:'金属与氧气的反应（从易到难）', d:'镁 Mg：常温就能反应，燃烧发出耀眼白光；铝 Al：常温生成<b>致密氧化膜</b>（4Al+3O₂→2Al₂O₃），所以铝"不怕锈"，这层膜还保护内部；铁 Fe：常温缓慢生锈，点燃火星四射；铜 Cu：加热才反应变黑；金 Au：怎么烧都不反应。<b>反应越容易，活动性越强。</b>'},
+      {h:'金属与酸的反应（活动性试金石）', d:'排在<b>氢前</b>的金属能与稀盐酸/稀硫酸反应放出氢气：Mg、Zn、Fe（Fe+2HCl→FeCl₂+H₂↑，溶液浅绿色）；排在氢后的 Cu、Hg、Ag 等<b>不与酸反应</b>（没有气泡）。'},
+      {h:'金属与盐溶液的反应（强者置换弱者）', d:'铁钉放入硫酸铜溶液：铁把铜"挤"出来，铁钉表面变红，溶液由蓝色变浅绿（Fe+CuSO₄→FeSO₄+Cu）。规律：<b>排在前面的金属能把排在后面的金属从它的盐溶液中置换出来</b>（K、Ca、Na 太活泼除外，它们先与水反应）。'},
+      {h:'金属活动性顺序（必背）', d:'<b>K Ca Na Mg Al Zn Fe Sn Pb (H) Cu Hg Ag Pt Au</b>。<br>位置越靠前，活动性越强；氢是"分界线"：氢前能与酸反应，氢后不能。'}
+    ],
+    dis:[{t:'高频坑', rows:[
+      ['铜能与稀盐酸反应吗', '不能！铜在氢后，不与酸反应'],
+      ['铁与酸反应的产物', '生成亚铁盐（Fe²⁺，溶液浅绿色），不是 Fe³⁺'],
+      ['铝为什么耐腐蚀', '表面致密氧化膜保护（不是铝不活泼）'],
+      ['K、Ca、Na 能不能置换盐溶液中金属', '太活泼，先与水反应，一般不用于置换']
+    ]}],
+    mem:[{h:'口诀（按顺序背）', d:'"<b>钾钙钠镁铝，锌铁锡铅氢，铜汞银铂金。</b>"<br>用途三连问：和氧气反应吗？和酸反应吗（氢前）？能置换吗（前面换后面）？'}],
+    checks:[
+      {q:'下列金属中，不能与稀盐酸反应产生氢气的是（　）', type:'choice', opts:['镁','锌','铁','铜'], a:'D', e:'铜排在氢后，不与稀盐酸反应。镁锌铁都在氢前，能放出氢气。'},
+      {q:'把铁钉放入硫酸铜溶液中，观察到的现象是（　）', type:'choice', opts:['铁钉表面变黑','铁钉表面变红，溶液由蓝色变浅绿','溶液变红','无明显现象'], a:'B', e:'铁把铜从硫酸铜中置换出来，铁钉上析出红色铜，Fe²⁺使溶液变浅绿。'},
+      {q:'金属活动性顺序中，位于氢前面的金属（　）', type:'choice', opts:['不能与酸反应','能与酸反应放出氢气','都不与氧气反应','都是银白色'], a:'B', e:'氢是分界线：氢前金属能与酸反应放出氢气，氢后不能。'}
+    ]
+  },
+  {
+    id:'u8t3', t:'金属资源的利用与保护（炼铁与防锈）', tag:'工业 · 理解防锈原理',
+    scene:'工地上的钢筋、家里的铁锅，都是从"石头"（铁矿石）里炼出来的。而炼出来的铁又怕生锈——怎么防？先理解铁为什么锈。',
+    und:[
+      {h:'工业炼铁：用 CO 把氧"抢"回来', d:'铁矿石（主要成分 Fe₂O₃）里的铁被氧"困住"了，工业上用<b>一氧化碳 CO 在高温下把氧抢走</b>：3CO + Fe₂O₃ —高温→ 2Fe + 3CO₂。理解：CO 是还原剂（夺氧），Fe₂O₃ 被还原。原料：铁矿石、焦炭（提供热量并生成 CO）、石灰石（把杂质变成炉渣）。'},
+      {h:'铁生锈的三个条件（缺一不可）', d:'<b>铁 + 氧气 + 水</b>同时接触才会生锈（铁锈主要成分 Fe₂O₃·xH₂O）。所以：干燥环境不生锈（没水）、油封不生锈（没氧）、真空不生锈。实验上用<b>对比实验</b>证明：一个干燥、一个半浸水、一个全浸蒸馏水（隔绝氧气）——只有"铁+水+氧"都满足的才明显生锈。'},
+      {h:'铁锈 vs 铝锈（为什么一个越锈越烂、一个保护）', d:'铁锈<b>疏松多孔</b>，水和氧气还能继续钻进去，所以铁会"越锈越烂"；铝的氧化膜<b>致密</b>，把内部保护起来。'},
+      {h:'防锈 = 破坏条件之一', d:'涂油/喷漆/镀层（隔绝空气和水）、保持干燥、制成<b>不锈钢</b>（改变内部结构，加入铬镍等）。'}
+    ],
+    dis:[{t:'易错点', rows:[
+      ['铁锈的主要成分', 'Fe₂O₃·xH₂O（不是 Fe₃O₄）'],
+      ['铁生锈的本质', '缓慢氧化（化学变化）'],
+      ['铁锈能保护铁吗', '不能！疏松多孔，反而加速生锈'],
+      ['防锈原理', '隔绝氧气或水（破坏生锈条件）']
+    ]}],
+    mem:[{h:'一句话总结', d:'"<b>铁锈三条件：铁、水、氧气；防锈就隔离其一。</b>"<br>炼铁记"CO 抢氧"：3CO+Fe₂O₃ —高温→ 2Fe+3CO₂。'}],
+    checks:[
+      {q:'铁生锈的条件是（　）', type:'choice', opts:['只与氧气接触','只与水接触','与氧气和水同时接触','与二氧化碳接触'], a:'C', e:'铁与氧气、水同时接触才生锈，缺一不可。'},
+      {q:'判断：铁锈可以像铝的氧化膜一样保护内部的铁。', type:'judge', a:'错', e:'铁锈疏松多孔，水和氧气能继续进入，反而会加速铁的生锈。'},
+      {q:'工业炼铁中，一氧化碳的作用是（　）', type:'choice', opts:['提供热量','把铁矿石中的铁还原出来','除去杂质','做催化剂'], a:'B', e:'CO 是还原剂，在高温下把 Fe₂O₃ 中的氧"抢走"，还原出铁。'}
+    ]
+  }]
+},
+{
+  id:'u9', n:'九', t:'溶液', s:'看不见的均匀世界', e:'🥤',
+  topics:[
+  {
+    id:'u9t1', t:'溶液的形成', tag:'概念 · 均一稳定',
+    scene:'糖放进水里"消失"了，但整杯水都是甜的；海水又咸又苦，却看不见盐。这就是溶液——一个"藏"在分子之间的世界。',
+    und:[
+      {h:'溶液的定义（三个关键词）', d:'一种或几种物质分散到另一种物质里，形成的<b>均一、稳定</b>的<b>混合物</b>。<br>①均一：各部分的浓度和性质完全相同；②稳定：静置不分层、不沉降；③混合物：至少两种物质。'},
+      {h:'溶质与溶剂', d:'被溶解的→<b>溶质</b>（可以是固、液、气）；能溶解其他物质的→<b>溶剂</b>（最常见是水；碘酒里溶剂是酒精）。例：蔗糖水=蔗糖（溶质）+水（溶剂）；汽水=CO₂（溶质）+水（溶剂）。'},
+      {h:'溶解的微观过程', d:'溶质的分子/离子<b>均匀分散</b>到溶剂分子之间的空隙里，所以看不见却处处都有。'},
+      {h:'溶解时的温度变化', d:'<b>NH₄NO₃（硝酸铵）溶于水吸热</b>→溶液变凉（"速冷冰袋"）；<b>NaOH、浓硫酸溶于水放热</b>→变烫；NaCl 溶于水温度几乎不变。'},
+      {h:'溶解 vs 乳化（易混）', d:'汽油洗油污=油污<b>溶解</b>在汽油里；洗涤剂洗油污=<b>乳化</b>（把大油滴分散成小液滴，不是溶解）。'}
+    ],
+    dis:[{t:'高频坑', rows:[
+      ['溶液一定无色吗', '不一定！CuSO₄ 溶液蓝色、KMnO₄ 溶液紫红色'],
+      ['溶液一定是液体吗', '不一定！合金（如钢）是固态溶液'],
+      ['"均一稳定"一定是溶液', '纯净物也均一稳定，溶液还必须是混合物'],
+      ['洗涤剂去油污是溶解吗', '不是，是乳化作用']
+    ]}],
+    mem:[{h:'一句话总结', d:'"<b>均一稳定混合物，溶质溶剂两主角；溶解吸热硝酸铵，放热烧碱浓硫酸。</b>"'}],
+    checks:[
+      {q:'下列属于溶液的是（　）', type:'choice', opts:['牛奶','泥水','蔗糖水','油和水混合后静置'], a:'C', e:'溶液要均一稳定。牛奶是乳浊液，泥水是悬浊液，油水分层——都不是溶液。'},
+      {q:'判断：溶液一定是无色的。', type:'judge', a:'错', e:'硫酸铜溶液是蓝色，高锰酸钾溶液是紫红色。'},
+      {q:'硝酸铵（NH₄NO₃）溶于水时，溶液温度会（　）', type:'choice', opts:['升高','降低','不变','先升后降'], a:'B', e:'硝酸铵溶于水吸热，溶液温度降低（可做速冷冰袋）。'}
+    ]
+  },
+  {
+    id:'u9t2', t:'溶解度', tag:'定量 · 还能溶多少',
+    scene:'一杯水加盐，加到一定程度就溶不进去了；夏天打开汽水，"呲"地冒出大量气泡——这两件事，都是"溶解度"在说话。',
+    und:[
+      {h:'饱和溶液 vs 不饱和溶液', d:'在一定温度、一定量溶剂里，<b>不能再溶解某种溶质</b>的溶液叫这种溶质的<b>饱和溶液</b>，还能继续溶解的叫<b>不饱和溶液</b>。注意：饱和是"对某一种溶质"而言，还能溶解别的溶质。'},
+      {h:'饱和 ↔ 不饱和（转化）', d:'不饱和→饱和：加溶质、蒸发溶剂、降温（多数固体）；饱和→不饱和：加溶剂、升温（多数固体）。'},
+      {h:'溶解度的定义（抠字眼）', d:'在<b>一定温度</b>下，某固态物质在<b>100g 溶剂</b>里达到<b>饱和状态</b>时所溶解的<b>质量（克）</b>。四个要素缺一不可：温度、100g 溶剂、饱和、克数。'},
+      {h:'溶解度曲线怎么读', d:'横坐标温度、纵坐标溶解度。①点：该温度下的溶解度；②曲线走向：多数固体随温度升高溶解度<b>增大</b>（KNO₃ 很陡），NaCl 平缓，<b>Ca(OH)₂ 反常：随温度升高反而减小</b>；③交点：两物质在该温度下溶解度相等。'},
+      {h:'气体溶解度', d:'气体溶解度随<b>温度升高而减小</b>、随<b>压强增大而增大</b>。所以夏天汽水易喷、打开瓶盖（压强变小）大量冒泡。'}
+    ],
+    dis:[{t:'易错点', rows:[
+      ['饱和溶液一定是浓溶液吗', '不一定！如 Ca(OH)₂ 微溶，饱和也很稀'],
+      ['升温一定能饱和变不饱和吗', '不一定！Ca(OH)₂ 升温溶解度减小，反而更饱和'],
+      ['溶解度的单位', '是"克"（g），不是百分比'],
+      ['"100g 溶液"对吗', '错！是 100g 溶剂']
+    ]}],
+    mem:[{h:'一句话总结', d:'"溶解度四要素：<b>一定温度、100g 溶剂、饱和、克数</b>。"<br>记两个反例：氢氧化钙升温减小；气体溶解度升温减小、加压增大。'}],
+    checks:[
+      {q:'固体物质溶解度的四要素是（　）', type:'choice', opts:['温度、100g 溶液、饱和、克数','温度、100g 溶剂、饱和、克数','压强、100g 溶剂、饱和、克数','温度、任意量溶剂、饱和、克数'], a:'B', e:'一定是 100g 溶剂（不是溶液），一定强调温度、饱和，单位是克。'},
+      {q:'打开汽水瓶盖，会有大量气泡冒出，原因是（　）', type:'choice', opts:['温度升高','压强减小，CO₂ 溶解度减小','水分蒸发','汽水变质'], a:'B', e:'气体溶解度随压强减小而减小，瓶盖打开压强变小，溶解的 CO₂ 逸出。'},
+      {q:'判断：饱和溶液一定是浓溶液。', type:'judge', a:'错', e:'氢氧化钙微溶于水，它的饱和溶液也很稀。'}
+    ]
+  },
+  {
+    id:'u9t3', t:'溶液的浓度', tag:'定量 · 溶质占多少',
+    scene:'医院输液瓶上写着"0.9% 氯化钠注射液"，农药瓶上写着稀释倍数——浓度算错，要么没效果，要么烧苗。',
+    und:[
+      {h:'溶质质量分数', d:'溶质质量分数 = <b>溶质质量 ÷ 溶液质量 × 100%</b>（溶液质量 = 溶质质量 + 溶剂质量）。例：20g 食盐溶于 80g 水，质量分数 = 20÷(20+80)×100% = <b>20%</b>。'},
+      {h:'配制一定质量分数的溶液（五步）', d:'<b>计算 → 称量（固体用托盘天平）/量取（液体用量筒）→ 溶解（烧杯+玻璃棒搅拌）→ 装瓶 → 贴标签</b>。理解每步的仪器为什么这么选。'},
+      {h:'稀释问题：抓住"溶质守恒"', d:'加水稀释前后，<b>溶质质量不变</b>。公式：浓溶液质量 × 浓溶液浓度 = 稀溶液质量 × 稀溶液浓度。例：100g 20% 的食盐水加水稀释成 10%，需加水：溶质 20g 不变，稀溶液质量 = 20÷10% = 200g，加水 = 200−100 = 100g。'},
+      {h:'易混：质量分数 vs 溶解度', d:'质量分数是"任意溶液"里溶质占的比例，单位是百分数；溶解度是"特定条件下最多能溶多少"，单位是克。别混。'}
+    ],
+    dis:[{t:'计算易错点', rows:[
+      ['溶液质量', '溶质 + 溶剂（别忘了加溶质）'],
+      ['稀释后溶质', '不变（只加了水）'],
+      ['100g 水 + 20g 盐', '质量分数 20/120≈16.7%，不是 20%'],
+      ['玻璃棒作用', '搅拌，加快溶解（不能碰杯壁？可以，引流时靠壁）']
+    ]}],
+    mem:[{h:'一句话总结', d:'"<b>溶质除以溶液，乘以百分之百；稀释前后溶质不变。</b>"<br>算浓度先分清"谁除以谁"：溶质 ÷ 溶液，不是溶质 ÷ 溶剂！'}],
+    checks:[
+      {q:'把 10g 食盐完全溶解在 90g 水中，所得溶液的溶质质量分数是（　）', type:'choice', opts:['10%','11.1%','9%','20%'], a:'A', e:'10÷(10+90)×100% = 10%。注意分母是溶液质量（溶质+溶剂）。'},
+      {q:'稀释浓溶液时，不变的是（　）', type:'choice', opts:['溶剂质量','溶液质量','溶质质量','溶液浓度'], a:'C', e:'稀释只加水，溶质质量不变，抓住这一点列方程。'},
+      {q:'判断：50g 20% 的食盐水中含食盐 10g，含水 40g。', type:'judge', a:'对', e:'溶质=50×20%=10g，溶剂=50−10=40g。'}
+    ]
+  }]
+},
+{
+  id:'u10', n:'十', t:'酸和碱', s:'化学世界的"性格"', e:'⚗️',
+  topics:[
+  {
+    id:'u10t1', t:'常见的酸（盐酸、硫酸）', tag:'物质 · 理解共性与个性',
+    scene:'胃液是酸的、洁厕灵是酸的、蓄电池里也是酸——它们都有一个共同的"性格"：含有 H⁺。',
+    und:[
+      {h:'浓盐酸的"个性"', d:'无色、有刺激性气味；<b>有挥发性</b>：打开瓶口会看到<b>白雾</b>（挥发出来的 HCl 气体与空气中的水蒸气结合成盐酸小液滴）。所以浓盐酸要密封保存。'},
+      {h:'浓硫酸的"个性"（三个"性"）', d:'①<b>吸水性</b>：能吸收水分，可做<b>干燥剂</b>（但不能干燥氨气等碱性气体）；②<b>脱水性</b>：把物质中的 H、O 按水的比例"脱"出来，蔗糖遇浓硫酸变黑（碳化），有强腐蚀性；③<b>溶于水放出大量热</b>。'},
+      {h:'浓硫酸稀释：酸入水（保命题）', d:'把<b>浓硫酸沿烧杯壁缓缓倒入水中</b>，并不断搅拌。<b>绝不能把水倒进浓硫酸</b>——水的密度小浮在上层，放热使水剧烈沸腾飞溅，会伤人。记忆：<b>酸入水，沿杯壁，慢慢倒，不断搅。</b>'},
+      {h:'酸的共性（因为有 H⁺）', d:'①使紫色石蕊变<b>红</b>；②与活泼金属反应→盐 + 氢气；③与金属氧化物反应→盐 + 水（Fe₂O₃+6HCl→2FeCl₃+3H₂O，除锈，溶液黄色）；④与碱反应→盐 + 水；⑤与碳酸盐反应→盐 + 水 + CO₂。'}
+    ],
+    dis:[{t:'易错点', rows:[
+      ['浓盐酸的白雾是什么', '盐酸小液滴（不是 HCl 气体，也不是白烟）'],
+      ['浓硫酸能做干燥剂，靠', '吸水性（物理性质的应用）'],
+      ['浓硫酸洒到皮肤上', '先用大量水冲洗，再涂 3%~5% 碳酸氢钠溶液'],
+      ['稀释顺序', '酸入水；水入酸=危险']
+    ]}],
+    mem:[{h:'保命口诀', d:'"<b>酸入水，沿杯壁，慢慢倒，不断搅。</b>"<br>酸的共性记住一个源头：都有 <b>H⁺</b>，所以石蕊变红、跟活泼金属/氧化物/碱/碳酸盐都反应。'}],
+    checks:[
+      {q:'稀释浓硫酸时，正确的操作是（　）', type:'choice', opts:['把水沿杯壁倒入浓硫酸','把浓硫酸沿杯壁缓缓倒入水中并搅拌','把浓硫酸倒入冷水中再加热','直接混合'], a:'B', e:'浓硫酸溶于水放热，必须酸入水、沿杯壁、慢倒、搅拌，防止液体飞溅。'},
+      {q:'打开浓盐酸瓶盖，看到瓶口出现白雾，这是因为（　）', type:'choice', opts:['浓盐酸有吸水性','挥发出来的 HCl 与空气中水蒸气形成盐酸小液滴','浓盐酸有脱水性','盐酸是白色的'], a:'B', e:'浓盐酸有挥发性，HCl 气体与空气中水蒸气结合成小液滴，形成白雾。'},
+      {q:'判断：酸的溶液中都含有氢离子 H⁺，所以酸有一些共同的化学性质。', type:'judge', a:'对', e:'酸的共性正是由 H⁺ 决定的：使石蕊变红、与活泼金属/金属氧化物/碱/碳酸盐反应。'}
+    ]
+  },
+  {
+    id:'u10t2', t:'常见的碱（氢氧化钠、氢氧化钙）', tag:'物质 · 潮解与变质',
+    scene:'建筑工地把生石灰加水，烫得冒热气；肥皂水滑滑的还能"咬手"——碱类物质的"性格"来自 OH⁻。',
+    und:[
+      {h:'氢氧化钠 NaOH（烧碱/火碱/苛性钠）', d:'白色固体，<b>易溶于水且放热</b>；暴露在空气中会<b>潮解</b>（吸收水分，表面变湿，是<b>物理变化</b>）；<b>腐蚀性强</b>（所以叫烧碱），不能用手直接拿。用途：制肥皂、造纸、炼油、做干燥剂。'},
+      {h:'氢氧化钙 Ca(OH)₂（熟石灰/消石灰）', d:'白色粉末，<b>微溶于水</b>（石灰水）；由生石灰加水制得：<b>CaO + H₂O → Ca(OH)₂</b>（放热）。用途：改良酸性土壤、刷墙（石灰浆）、配制波尔多液、与 CO₂ 反应检验二氧化碳。'},
+      {h:'碱的共性（因为有 OH⁻）', d:'①使紫色石蕊变<b>蓝</b>、无色酚酞变<b>红</b>；②与 CO₂ 等非金属氧化物反应：2NaOH + CO₂ → Na₂CO₃ + H₂O（所以 NaOH <b>必须密封保存</b>——既吸水潮解又吸收 CO₂ 变质）；Ca(OH)₂ + CO₂ → CaCO₃↓ + H₂O（检验 CO₂）。'},
+      {h:'NaOH 变质问题（高频）', d:'NaOH 吸收空气中的 CO₂ 会变成 Na₂CO₃。检验是否变质：滴加稀盐酸，若有气泡（Na₂CO₃+2HCl→2NaCl+H₂O+CO₂↑）说明已变质。'}
+    ],
+    dis:[{t:'易错点', rows:[
+      ['潮解是化学变化吗', '不是！只是吸收水蒸气，是物理变化'],
+      ['NaOH 密封保存的原因', '既潮解又吸收 CO₂ 变质（两个原因）'],
+      ['生石灰加水', '放热，生成熟石灰 Ca(OH)₂'],
+      ['纯碱（Na₂CO₃）是碱吗', '不是！它是盐，只是水溶液显碱性']
+    ]}],
+    mem:[{h:'一句话总结', d:'"<b>烧碱火碱苛性钠，潮解放热腐蚀大；熟石灰来自生石灰，改良土壤刷白墙。</b>"<br>NaOH 密封记两怕：<b>怕水（潮解）、怕 CO₂（变质）</b>。'}],
+    checks:[
+      {q:'氢氧化钠暴露在空气中会潮解，这属于（　）', type:'choice', opts:['化学变化','物理变化','化合反应','分解反应'], a:'B', e:'潮解只是吸收空气中水蒸气，物质本身没变，是物理变化。'},
+      {q:'实验室检验二氧化碳常用（　）', type:'choice', opts:['氢氧化钠溶液','澄清石灰水','盐酸','硫酸铜溶液'], a:'B', e:'CO₂ 使澄清石灰水变浑浊（CaCO₃ 沉淀）。NaOH 也能吸收 CO₂ 但无明显现象。'},
+      {q:'判断：氢氧化钠必须密封保存，因为它会吸收空气中的水分和二氧化碳而变质。', type:'judge', a:'对', e:'潮解吸水是物理变化，吸收 CO₂ 生成 Na₂CO₃ 是化学变化（变质），所以要密封。'}
+    ]
+  },
+  {
+    id:'u10t3', t:'中和反应与 pH', tag:'反应 · H⁺ 遇上 OH⁻',
+    scene:'胃酸过多吃片胃药就舒服了；被蚊子咬了涂点肥皂水就不痒了；酸性土壤撒熟石灰庄稼就长好了——这些都是一件事：中和反应。',
+    und:[
+      {h:'中和反应的定义与实质', d:'<b>酸 + 碱 → 盐 + 水</b>。实质（微观）：酸中的 <b>H⁺</b> 与碱中的 <b>OH⁻</b> 结合生成水分子：<b>H⁺ + OH⁻ → H₂O</b>，剩下的离子结合成盐。理解：这是酸碱"互相抵消"的反应，放热。'},
+      {h:'pH：溶液酸碱度的标尺', d:'pH 范围 <b>0~14</b>：<b>pH < 7 显酸性</b>（越小酸性越强）、<b>pH = 7 中性</b>、<b>pH > 7 显碱性</b>（越大碱性越强）。'},
+      {h:'pH 试纸的用法（考试细节）', d:'在玻璃片/白瓷板上放一小片试纸，用<b>玻璃棒蘸取</b>待测液滴在试纸上，<b>半分钟内</b>与标准比色卡对照。<b>不能</b>把试纸伸进溶液里，<b>不能</b>用水润湿试纸（会稀释，测不准）。'},
+      {h:'中和反应的应用（生活即考点）', d:'①改良酸性土壤：撒<b>熟石灰 Ca(OH)₂</b>；②处理工厂酸性废水：加熟石灰；③治疗胃酸过多：服用<b>氢氧化铝 Al(OH)₃</b> 或小苏打；④蚊虫叮咬（分泌酸性物质）：涂肥皂水/氨水（碱性）中和。'}
+    ],
+    dis:[{t:'易错点', rows:[
+      ['中和反应一定放热吗', '是，中和反应是放热反应'],
+      ['含 H⁺ 的化合物一定是酸吗', '不一定！NaHSO₄ 含 H⁺ 但是盐'],
+      ['pH=0 是酸性最弱吗', '错！pH 越小酸性越强，0 是酸性最强端'],
+      ['pH 试纸能测精确值吗', '只能测整数范围，精确值用 pH 计']
+    ]}],
+    mem:[{h:'一句话总结', d:'"<b>酸加碱生成盐和水，H⁺ 和 OH⁻ 一结合就中和；pH 小于 7 酸，越大越碱。</b>"<br>应用题思路：酸性问题→加碱（熟石灰/肥皂水）；碱性问题→加酸。'}],
+    checks:[
+      {q:'中和反应的实质是（　）', type:'choice', opts:['酸和碱都消失','H⁺ 与 OH⁻ 结合生成水','生成盐和水','放出热量'], a:'B', e:'微观实质是 H⁺ + OH⁻ → H₂O，这是中和反应最核心的理解。'},
+      {q:'改良酸性土壤，通常加入（　）', type:'choice', opts:['稀盐酸','熟石灰 Ca(OH)₂','硫酸铜','食盐'], a:'B', e:'熟石灰是碱，能中和土壤中的酸（同时价格便宜）。'},
+      {q:'判断：pH 试纸使用前可以先用蒸馏水润湿。', type:'judge', a:'错', e:'润湿会稀释待测液，使 pH 测量不准（测酸偏大、测碱偏小）。'}
+    ]
+  }]
+},
+{
+  id:'u11', n:'十一', t:'盐 化肥', s:'厨房与田间的化学', e:'🧂',
+  topics:[
+  {
+    id:'u11t1', t:'生活中常见的盐', tag:'物质 · 都是"盐"但不一样',
+    scene:'食盐、纯碱、小苏打、大理石——厨房、药箱、建筑工地里处处是"盐"。化学里的"盐"不是只有咸的食盐。',
+    und:[
+      {h:'氯化钠 NaCl（食盐）', d:'白色晶体，<b>水溶液显中性</b>。用途：调味、腌制食品、<b>0.9% 生理盐水</b>（输液）、融雪剂。'},
+      {h:'碳酸钠 Na₂CO₃（纯碱/苏打）', d:'俗称<b>纯碱</b>但<b>属于盐</b>（水溶液显碱性，所以"名字带碱不是碱"）。用途：制玻璃、造纸、洗涤剂。与酸反应放出 CO₂：Na₂CO₃ + 2HCl → 2NaCl + H₂O + CO₂↑。'},
+      {h:'碳酸氢钠 NaHCO₃（小苏打）', d:'<b>小苏打</b>：发酵粉的主要成分（受热分解产气）、治疗胃酸过多（中和）、干粉灭火器原料。'},
+      {h:'碳酸钙 CaCO₃（石灰石/大理石）', d:'建筑装饰材料（大理石）、实验室制取 CO₂ 的原料、补钙剂。'},
+      {h:'复分解反应与发生条件', d:'两种化合物<b>互相交换成分</b>生成另外两种化合物：AB + CD → AD + CB（价态不变）。发生条件（三者之一即可）：生成物中有<b>沉淀、气体或水</b>。理解：生成物"离开"溶液体系，反应才推得动（Na₂CO₃+2HCl 产生 CO₂ 气体、NaCl+AgNO₃ 产生 AgCl 沉淀、NaOH+HCl 生成水）。'}
+    ],
+    dis:[{t:'易错点', rows:[
+      ['纯碱是碱吗', '不是！Na₂CO₃ 是盐，水溶液显碱性'],
+      ['小苏打与苏打', '小苏打=NaHCO₃，苏打=Na₂CO₃'],
+      ['复分解反应条件', '生成物有沉淀、气体或水（之一）'],
+      ['复分解反应中元素化合价', '不变（交换成分，不是得失电子）']
+    ]}],
+    mem:[{h:'一句话总结', d:'"<b>食盐氯化钠，纯碱是碳酸钠（盐不是碱），小苏打碳酸氢钠，大理石碳酸钙。</b>"<br>复分解记三件"离场行李"：<b>沉淀、气体、水</b>。'}],
+    checks:[
+      {q:'判断：纯碱（Na₂CO₃）属于碱类物质。', type:'judge', a:'错', e:'Na₂CO₃ 是盐（由金属离子和酸根离子构成），只是水溶液显碱性。'},
+      {q:'复分解反应发生的条件是生成物中（　）', type:'choice', opts:['一定有沉淀','一定有气体','有沉淀、气体或水之一','一定放热'], a:'C', e:'生成物中有沉淀、气体或水之一，反应就能发生。'},
+      {q:'治疗胃酸过多，可以服用（　）', type:'choice', opts:['食盐','小苏打 NaHCO₃','石灰石','烧碱'], a:'B', e:'小苏打能与胃酸（盐酸）反应中和，生成 NaCl、水和 CO₂。烧碱腐蚀性强不能吃。'}
+    ]
+  },
+  {
+    id:'u11t2', t:'化学肥料', tag:'农业 · 氮磷钾',
+    scene:'庄稼要长好，光有阳光水分不够，还要"吃饭"——氮磷钾就是庄稼的三大营养。选错肥、混错肥，可能白忙一场。',
+    und:[
+      {h:'三大营养元素与对应化肥', d:'<b>氮肥</b>：促进枝叶生长（叶菜类缺氮叶子发黄）。常见：尿素 CO(NH₂)₂、碳酸氢铵 NH₄HCO₃、硝酸铵 NH₄NO₃、氯化铵。<br><b>磷肥</b>：促进根系发育、开花结果。磷矿粉、过磷酸钙。<br><b>钾肥</b>：促进茎秆健壮、抗倒伏、抗病虫害。硫酸钾 K₂SO₄、氯化钾 KCl。'},
+      {h:'复合肥', d:'同时含<b>两种或两种以上</b>营养元素的化肥：<b>硝酸钾 KNO₃</b>（氮+钾）、磷酸二氢铵 NH₄H₂PO₄、磷酸氢二铵（氮+磷）。'},
+      {h:'铵态氮肥为什么"怕碱"', d:'铵态氮肥（含 NH₄⁺）遇到碱性物质会放出<b>氨气 NH₃</b>（刺激性气味），氮就跑掉了：NH₄NO₃ + NaOH → NaNO₃ + NH₃↑ + H₂O。所以<b>铵态氮肥不能与草木灰（K₂CO₃，碱性）、熟石灰等混用</b>。'},
+      {h:'怎么检验铵态氮肥', d:'取样加<b>熟石灰研磨</b>（或加碱加热），有<b>刺激性气味</b>气体放出（氨气），说明含铵根。'}
+    ],
+    dis:[{t:'易错点', rows:[
+      ['KNO₃ 是钾肥吗', '不是！是复合肥（含 K 和 N 两种元素）'],
+      ['草木灰主要成分', 'K₂CO₃，水溶液显碱性'],
+      ['铵态氮肥混用', '不能与碱性物质混用（氨气跑掉）'],
+      ['缺氮叶子发黄、缺磷根系差、缺钾茎秆软', '对应关系要记牢']
+    ]}],
+    mem:[{h:'一句话总结', d:'"<b>氮叶磷根钾壮秆，复合肥含两元素；铵态氮肥怕碱，加熟石灰一研磨，冒氨气就是铵。</b>"'}],
+    checks:[
+      {q:'下列化肥属于复合肥的是（　）', type:'choice', opts:['尿素 CO(NH₂)₂','硝酸钾 KNO₃','氯化钾 KCl','磷矿粉'], a:'B', e:'KNO₃ 同时含氮和钾两种营养元素，是复合肥。'},
+      {q:'判断：碳酸氢铵（NH₄HCO₃）可以与熟石灰混合施用。', type:'judge', a:'错', e:'铵态氮肥遇碱放出氨气，氮元素损失，肥效降低，不能与熟石灰等碱性物质混用。'},
+      {q:'促进植物茎秆健壮、抗倒伏，应施用（　）', type:'choice', opts:['氮肥','磷肥','钾肥','复合肥'], a:'C', e:'钾肥促进茎秆健壮、抗倒伏；氮肥促叶、磷肥促根。'}
+    ]
+  }]
+},
+{
+  id:'u12', n:'十二', t:'化学与生活', s:'化学就在一日三餐里', e:'🍎',
+  topics:[
+  {
+    id:'u12t1', t:'人类重要的营养物质', tag:'常识 · 六大营养素',
+    scene:'为什么饿一顿没力气，但光吃肉不吃菜也会生病？因为我们每天吃的食物里，藏着六位"主角"。',
+    und:[
+      {h:'六大营养素（构成与功能）', d:'①<b>蛋白质</b>：构成细胞的基本物质（血红蛋白、酶、肌肉都由它组成），肉类、蛋、奶、豆类富含；②<b>糖类</b>：<b>主要供能物质</b>（淀粉、葡萄糖），米面薯类；③<b>油脂</b>：<b>备用</b>能源；④<b>维生素</b>：调节生理功能（<b>不供能</b>），缺 VA 夜盲、缺 VC 坏血病；⑤无机盐；⑥水。'},
+      {h:'蛋白质的小知识', d:'蛋白质受<b>高温或重金属盐</b>会变性（失去活性）——所以食物要煮熟（杀菌+蛋白变性更好消化）、误食重金属盐可喝牛奶/蛋清急救（让蛋白质先"替身"变性）。'},
+      {h:'有机物概念', d:'含碳元素的化合物叫有机物（<b>除 CO、CO₂、H₂CO₃、碳酸盐等</b>）。糖类、油脂、蛋白质、维生素都是有机物；无机盐和水是无机物。'},
+      {h:'营养素与健康对应（会考）', d:'缺维生素 A→夜盲症；缺维生素 C→坏血病（牙龈出血）；缺钙→佝偻病/骨质疏松；缺铁→贫血；缺碘→甲状腺肿大。'}
+    ],
+    dis:[{t:'易错点', rows:[
+      ['维生素能提供能量吗', '不能！维生素调节生理功能，不供能'],
+      ['糖类的主要作用', '主要供能物质（不是蛋白质）'],
+      ['蛋白质变性', '高温、重金属盐可使其变性'],
+      ['CO₂ 是有机物吗', '不是！含碳但按无机物处理']
+    ]}],
+    mem:[{h:'一句话总结', d:'"<b>蛋白构成、糖供能、油脂备用、维生调节。</b>"<br>对应记住：夜盲缺 A、坏血缺 C、贫血缺铁、骨松缺钙、甲肿缺碘。'}],
+    checks:[
+      {q:'人体最主要的供能物质是（　）', type:'choice', opts:['蛋白质','糖类','维生素','无机盐'], a:'B', e:'糖类是主要供能物质；蛋白质是构成细胞的基本物质；维生素不供能。'},
+      {q:'缺乏维生素 C 可能导致（　）', type:'choice', opts:['夜盲症','坏血病','贫血','甲状腺肿大'], a:'B', e:'缺 VC 易患坏血病（牙龈出血）；夜盲缺 VA；贫血缺铁；甲肿缺碘。'},
+      {q:'判断：二氧化碳（CO₂）属于有机物。', type:'judge', a:'错', e:'CO、CO₂、H₂CO₃、碳酸盐等含碳化合物按无机物处理。'}
+    ]
+  },
+  {
+    id:'u12t2', t:'化学元素与人体健康、有机合成材料', tag:'常识 · 微量与高分子',
+    scene:'超市里"加碘盐""加铁酱油""高钙奶"——我们缺什么，化学就补什么；而满大街的塑料、涤纶、橡胶，则是化学"造"出来的另一片天地。',
+    und:[
+      {h:'常量元素与微量元素', d:'人体含量超过 0.01% 的叫<b>常量元素</b>（Ca、K、Na、Mg、P、S、Cl 等）；低于 0.01% 的叫<b>微量元素</b>（Fe、Zn、I、Se、F 等）。微量元素<b>含量少但作用大</b>，缺了会生病，但<b>过量也有害</b>（"过犹不及"）。'},
+      {h:'元素与健康对应（考试重点）', d:'缺<b>钙</b>：佝偻病（儿童）/骨质疏松（老人）；缺<b>铁</b>：贫血（Fe 是血红蛋白成分）；缺<b>锌</b>：生长发育不良；缺<b>碘</b>：甲状腺肿大（所以吃加碘盐）；缺<b>氟</b>：龋齿。有害元素：铅、汞、镉（重金属中毒）。'},
+      {h:'三大有机合成材料', d:'<b>塑料、合成纤维、合成橡胶</b>。<br>塑料分两类：<b>热塑性</b>（受热熔化，可反复加工：聚乙烯）和<b>热固性</b>（成型后不能再熔化：酚醛树脂/电木）。'},
+      {h:'白色污染与纤维鉴别', d:'白色污染=难降解的塑料废弃物。对策：减少使用、回收利用、研发可降解塑料。<br>鉴别纤维（燃烧法）：<b>棉</b>烧后有烧纸味；<b>羊毛/蚕丝</b>烧后有烧焦羽毛味；<b>合成纤维</b>先熔化后燃烧、有特殊气味并结球。'}
+    ],
+    dis:[{t:'易错点', rows:[
+      ['微量元素越多越好吗', '不是！过量同样有害'],
+      ['缺碘补什么', '加碘盐（补碘元素）'],
+      ['塑料都能反复加热成型吗', '只有热塑性塑料可以；热固性不行'],
+      ['白色污染是"白色"的污染吗', '指难降解塑料废弃物，颜色不限']
+    ]}],
+    mem:[{h:'一句话总结', d:'"<b>缺钙骨松缺铁贫，缺碘甲肿缺氟龋；塑料纤维橡胶三大合成，热塑能熔热固不能。</b>"<br>辨纤维用燃烧法：纸味棉、羽毛味毛、结球化纤。'}],
+    checks:[
+      {q:'人体缺铁会导致（　）', type:'choice', opts:['甲状腺肿大','贫血','夜盲症','骨质疏松'], a:'B', e:'Fe 是血红蛋白的重要成分，缺铁易贫血。'},
+      {q:'下列材料属于有机合成材料的是（　）', type:'choice', opts:['棉花','羊毛','涤纶','天然橡胶'], a:'C', e:'涤纶是合成纤维（有机合成材料）；棉花、羊毛、天然橡胶是天然材料。'},
+      {q:'判断：微量元素在人体内含量很少，所以补充得越多越好。', type:'judge', a:'错', e:'微量元素作用大但需求量小，过量也会危害健康。'}
+    ]
+  }]
+}
+];
+
+/* ============================================================
+   教材版本（多版本切换）
+   ============================================================ */
+const VERSIONS = [
+  { id:'renjiao-9up', name:'人教版 · 九年级上册', short:'九上', emoji:'🧪', intro:'空气、氧气、微观构成、化学方程式、碳、燃料', units: CURRICULUM },
+  { id:'renjiao-9down', name:'人教版 · 九年级下册', short:'九下', emoji:'⚗️', intro:'金属、溶液、酸碱盐、化肥、化学与生活', units: CURRICULUM_DOWN }
+];
+
 /* 1-20 号元素记忆卡（联想助记在理解之后：先懂"元素是什么"，再用谐音/画面记住符号） */
 const ELEMENTS = [
   {n:1, symbol:'H', name:'氢', mass:1, hint:'“氢”谐音“轻”——最轻的气体，气球里充的就是它。'},
@@ -811,12 +1137,15 @@ const ELEMENTS = [
    ============================================================ */
 /* ---- 状态与存储 ---- */
 const LS_KEY = 'chemWorkbench_v1';
-const ALL_TOPICS = CURRICULUM.flatMap(u => u.topics);
-const TOPIC_MAP = Object.fromEntries(ALL_TOPICS.map(t => [t.id, t]));
 const REVIEW_DAYS = [2,4,7];
+function currentVersion(){ const id = state.settings.version || 'renjiao-9up'; return VERSIONS.find(v=>v.id===id) || VERSIONS[0]; }
+function curTopics(){ return currentVersion().units.flatMap(u => u.topics); }
+const TOPIC_META = {};
+VERSIONS.forEach(v => v.units.forEach(u => u.topics.forEach(t => { TOPIC_META[t.id] = { t:t, u:u, v:v }; })));
+const TOPIC_MAP = Object.fromEntries(VERSIONS.flatMap(v=>v.units).flatMap(u=>u.topics).map(t => [t.id, t]));
 
 function defaultState(){
-  return { version:1, created:Date.now(), updated:Date.now(), settings:{fontSize:16}, topics:{}, cards:{}, days:[] };
+  return { version:1, created:Date.now(), updated:Date.now(), settings:{fontSize:16, version:'renjiao-9up'}, topics:{}, cards:{}, days:[] };
 }
 let state = null;
 try { state = JSON.parse(localStorage.getItem(LS_KEY)); } catch(e){ state = null; }
@@ -843,7 +1172,7 @@ function streakCount(){
   while(set.has(dateStr(d.getTime()))){ c++; d = new Date(d.getTime()-86400000); }
   return c;
 }
-function masteredCount(){ return ALL_TOPICS.filter(t => (state.topics[t.id]||{}).status==='mastered').length; }
+function masteredCount(){ return curTopics().filter(t => (state.topics[t.id]||{}).status==='mastered').length; }
 function knownCards(){ return ELEMENTS.filter(e => state.cards[e.symbol] && state.cards[e.symbol].known).length; }
 function toast(msg){
   const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
@@ -865,7 +1194,7 @@ function reviewStages(topicId){
 }
 function dueReviewCount(){
   let n=0;
-  for(const t of ALL_TOPICS){
+  for(const t of curTopics()){
     const rs = reviewStages(t.id);
     if(!rs) continue;
     for(const r of rs) if(!r.done && r.overdue) n++;
@@ -880,16 +1209,20 @@ function modal(html, onOk){
   const ok=box.querySelector('[data-ok]');
   if(ok && onOk) ok.addEventListener('click', ()=>{ closeModal(); onOk(); });
 }
-function closeModal(){ document.getElementById('mask').classList.remove('show'); }
+function closeModal(){ document.getElementById('mask').classList.remove('show'); document.getElementById('modalBox').innerHTML=''; }
 
 /* ---- 头部 & 导航 ---- */
 function updateHeader(){
-  const total=ALL_TOPICS.length, m=masteredCount();
+  const total=curTopics().length, m=masteredCount();
   document.getElementById('hdrBar').style.width = (total? Math.round(m/total*100):0) + '%';
   document.getElementById('hdrTxt').textContent = '已掌握 ' + m + '/' + total;
   const due=dueReviewCount(), b=document.getElementById('revBadge');
   if(due>0){ b.style.display='inline-flex'; b.textContent=due; } else { b.style.display='none'; }
   document.documentElement.style.fontSize = (state.settings.fontSize||16) + 'px';
+  const vb = document.getElementById('verBadge');
+  if(vb) vb.textContent = currentVersion().short;
+  const hh = document.getElementById('hdrHint');
+  if(hh) hh.textContent = currentVersion().name;
   const h=location.hash||'#/', tab = h.startsWith('#/review')?'review' : h.startsWith('#/cards')?'cards' : h.startsWith('#/data')?'data' : 'home';
   document.querySelectorAll('#tabs a').forEach(a=> a.classList.toggle('active', a.dataset.tab===tab));
 }
@@ -908,14 +1241,15 @@ function statusDot(s){ return s==='mastered' ? 'var(--ok)' : s==='studying' ? 'v
    ============================================================ */
 function renderHome(){
   const q = (state.ui && state.ui.search) || '';
+  const cv = currentVersion();
   let html = `
   <div class="guide-banner">
-    <h2>🧪 先看懂，再记牢</h2>
-    <p>每个知识点都按「生活场景 → 理解 → 辨析 → 记忆 → 闯关」走。先知道"为什么"，再背口诀；掌握后系统在第 2、4、7 天提醒你主动回忆。</p>
+    <h2>🧪 ${cv.name} · 先看懂，再记牢</h2>
+    <p>每个知识点都按「生活场景 → 理解 → 辨析 → 记忆 → 闯关」走。先知道"为什么"，再背口诀；掌握后系统在第 2、4、7 天提醒你主动回忆。右上角 📖 可切换教材版本，各版本进度独立保存。</p>
     <div class="steps"><span>🏠 场景</span><span>🧠 理解</span><span>⚖️ 辨析</span><span>💡 记忆</span><span>🏆 闯关</span></div>
   </div>
   <div class="search-box"><span class="mag">🔍</span><input id="searchInp" placeholder="搜索知识点：化合价、氧气、燃烧…" value="${esc(q)}"></div>`;
-  for(const u of CURRICULUM){
+  for(const u of cv.units){
     const list = u.topics.filter(t => !q || (t.t + t.tag + t.scene).includes(q));
     const m = u.topics.filter(t => (state.topics[t.id]||{}).status==='mastered').length;
     html += `<div class="card unit-card ${q?'open':''}">
@@ -980,12 +1314,12 @@ function renderTopic(hash){
   const m = hash.match(/^#\/topic\/(\w+)(?:\?review=(\d))?/);
   if(!m || !TOPIC_MAP[m[1]]){ renderHome(); return; }
   const id=m[1], reviewStage=m[2]?parseInt(m[2]):null, t=TOPIC_MAP[id];
-  const u=CURRICULUM.find(x=>x.topics.some(y=>y.id===id));
+  const meta=TOPIC_META[id]; const u=meta.u, v=meta.v;
   const st=topicState(id);
   if(st.status==='new'){ st.status='studying'; st.studiedAt=Date.now(); save(); }
   touchDay();
   const html = `
-  <div class="crumb"><a href="#/">← 学习</a><span>›</span><span>第${u.n}单元 · ${u.t}</span></div>
+  <div class="crumb"><a href="#/">← 学习</a><span>›</span><span>${v.short} · 第${u.n}单元 · ${u.t}</span></div>
   <div class="topic-hero">
     <div class="meta" id="heroMeta">${statusChip(id)}${reviewStage?'<span class="chip chip-review">🔁 第 '+reviewStage+' 天复习</span>':''}<span class="chip chip-new">${t.tag}</span></div>
     <h1>${t.t}</h1>
@@ -1068,7 +1402,7 @@ function gradeTopic(topicId){
    ============================================================ */
 function renderReview(){
   const due=[], upcoming=[], done=[];
-  for(const t of ALL_TOPICS){
+  for(const t of curTopics()){
     const st=state.topics[t.id];
     if(!st || !st.masteredAt) continue;
     const rs=reviewStages(t.id);
@@ -1198,9 +1532,9 @@ function confirmReset(kind){
   }
 }
 function renderData(){
-  const m=masteredCount(), total=ALL_TOPICS.length;
+  const m=masteredCount(), total=curTopics().length;
   let doneRev=0, schedRev=0;
-  for(const t of ALL_TOPICS){ const rs=reviewStages(t.id); if(rs){ rs.forEach(r=>{ schedRev++; if(r.done) doneRev++; }); } }
+  for(const t of curTopics()){ const rs=reviewStages(t.id); if(rs){ rs.forEach(r=>{ schedRev++; if(r.done) doneRev++; }); } }
   const html=`
   <div class="section-title"><span class="bar"></span>我的数据</div>
   <div class="stat-grid">
@@ -1238,6 +1572,9 @@ function renderData(){
     <details class="acc"><summary>🗓️ 9 月开学前怎么用</summary>
       <p style="font-size:13.5px;color:#4b4e55;margin:0">每周学 2～3 个知识点，按单元顺序来。重点先学<b>单元一（变化与性质）</b>和<b>单元三（分子原子元素）</b>——它们是理解整本书的钥匙，开学后你会发现老师讲的全是"熟悉的味道"。元素卡每天 5 分钟，先把 1-20 号认熟。</p>
     </details>
+    <details class="acc"><summary>📚 教材版本怎么切换</summary>
+      <p style="font-size:13.5px;color:#4b4e55;margin:0">点右上角 <b>📖</b> 按钮切换版本。当前内置：<b>人教版九年级上册</b>（22 个知识点）和 <b>人教版九年级下册</b>（金属、溶液、酸碱盐、化肥、化学与生活，12 个知识点）。各版本进度独立保存，切换不影响。如需沪教版/鲁教版/科粤版，告诉我版本号即可按同结构补充。</p>
+    </details>
     <details class="acc"><summary>🔒 数据在哪，安全吗</summary>
       <p style="font-size:13.5px;color:#4b4e55;margin:0">数据只存在你打开这个文件的浏览器本地（localStorage），不上传任何服务器。介意的话可以定期「导出进度」备份。隐私零风险。</p>
     </details>
@@ -1245,6 +1582,19 @@ function renderData(){
   document.getElementById('view').innerHTML=html;
   document.getElementById('importFile').addEventListener('change', e=>{ if(e.target.files[0]) importFile(e.target.files[0]); e.target.value=''; });
   updateHeader();
+}
+
+/* ============================================================
+   版本选择器
+   ============================================================ */
+function openVersionPicker(){
+  const cv = currentVersion();
+  const cards = VERSIONS.map(v => `
+    <div class="r-item" style="cursor:pointer;${v.id===cv.id?'border-color:var(--brand);background:var(--brand-soft);':''}" data-ver="${v.id}">
+      <div class="u-emoji" style="font-size:22px;width:40px;height:40px;border-radius:10px;background:var(--brand-soft);display:flex;align-items:center;justify-content:center;flex-shrink:0">${v.emoji}</div>
+      <div class="r-main"><div class="r-title">${v.name}${v.id===cv.id?'　<span class="chip chip-mastered">当前</span>':''}</div><div class="r-sub">${v.intro} · ${v.units.reduce((a,u)=>a+u.topics.length,0)} 个知识点</div></div>
+    </div>`).join('');
+  modal(`<h3>📖 切换教材版本</h3><p>选择正在学的教材。各版本的学习进度独立保存，切换不影响已有进度。</p>${cards}`, null);
 }
 
 /* ============================================================
@@ -1277,10 +1627,12 @@ document.addEventListener('click', e=>{
   const unk=e.target.closest('[data-unknown]'); if(unk){ cardMark(false); return; }
   const ex=e.target.closest('[data-export]'); if(ex){ exportState(); return; }
   const im=e.target.closest('[data-import]'); if(im){ document.getElementById('importFile').click(); return; }
+  const vp=e.target.closest('[data-ver]'); if(vp){ state.settings.version=vp.dataset.ver; save(); closeModal(); toast('已切换：'+currentVersion().name); route(); updateHeader(); return; }
   const rs=e.target.closest('[data-reset]'); if(rs){ confirmReset('progress'); return; }
   const fc=e.target.closest('[data-factory]'); if(fc){ confirmReset('factory'); return; }
 });
 document.getElementById('mask').addEventListener('click', e=>{ if(e.target.id==='mask') closeModal(); });
+document.getElementById('verBtn').addEventListener('click', openVersionPicker);
 document.getElementById('fontMinus').addEventListener('click', ()=>{ state.settings.fontSize=Math.max(13,(state.settings.fontSize||16)-1); save(); updateHeader(); });
 document.getElementById('fontPlus').addEventListener('click', ()=>{ state.settings.fontSize=Math.min(22,(state.settings.fontSize||16)+1); save(); updateHeader(); });
 
