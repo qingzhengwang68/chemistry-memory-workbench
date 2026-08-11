@@ -66,9 +66,10 @@
 - 进度存在"打开这个文件的浏览器"里（localStorage）。用不同浏览器打开 = 不同进度，记得导出/导入。
 - 清空/重置不可撤销，操作前有二次确认，建议先导出备份。
 
-## 八、在线分享链接（2026-08-10 上线）
+## 八、在线分享链接（GitHub Pages）
 
-- 线上地址：**https://gcn35x0q7ppz.feishuapp.com/app/app_17bva1080y3**（发布到飞书妙搭，电脑/手机均可打开）
-- 访问范围：**高途组织内**（飞书登录后可用；免登录公开分享被租户策略限制，需租户管理员开放"应用对外共享"）
-- 部署仓库：`/Users/mac/Documents/ChatGPT/妙搭应用/chem-chemistry`（`client/index.html` 即应用源码，改动后 `git push origin sprint/default` + `lark-cli apps +release-create` 重新发布）
-- 线上进度按设备浏览器保存；换设备用「我的 → 导出/导入进度」
+- **正式分享链接：https://qingzhengwang68.github.io/chemistry-memory-workbench/**
+- 电脑、手机浏览器直接打开，免登录、免注册，任何人均可使用；进度保存在各设备浏览器（localStorage），换设备用「我的 → 导出/导入进度」同步。
+- 源码仓库：https://github.com/qingzhengwang68/chemistry-memory-workbench（公开，`index.html` 为 Pages 入口，与 `初三化学记忆工作台.html` 内容一致）
+- 更新发版：改 `初三化学记忆工作台.html` 后同步到 `index.html` → `git push origin main`，GitHub Pages 自动重新构建（约 1-2 分钟生效）。
+- 备注：曾发布飞书妙搭版（app_17bva1080y3），因租户策略限制对外共享，改用 GitHub Pages 作为正式分享入口。
