@@ -65,3 +65,10 @@
 
 - 进度存在"打开这个文件的浏览器"里（localStorage）。用不同浏览器打开 = 不同进度，记得导出/导入。
 - 清空/重置不可撤销，操作前有二次确认，建议先导出备份。
+
+## 八、在线分享链接（2026-08-10 上线）
+
+- 线上地址：**https://gcn35x0q7ppz.feishuapp.com/app/app_17bva1080y3**（发布到飞书妙搭，电脑/手机均可打开）
+- 访问范围：**高途组织内**（飞书登录后可用；免登录公开分享被租户策略限制，需租户管理员开放"应用对外共享"）
+- 部署仓库：`/Users/mac/Documents/ChatGPT/妙搭应用/chem-chemistry`（`client/index.html` 即应用源码，改动后 `git push origin sprint/default` + `lark-cli apps +release-create` 重新发布）
+- 线上进度按设备浏览器保存；换设备用「我的 → 导出/导入进度」

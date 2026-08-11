@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>初三化学 · 理解式记忆工作台</title>
+<style>
+:root{
+  --bg:#f6f4ee; --card:#fffdf9; --ink:#26282c; --muted:#8a8f98; --line:#e9e3d6;
+  --brand:#0f766e; --brand2:#115e59; --brand-soft:#e7f4f1;
+  --accent:#ea6a2e; --accent-soft:#fdeee3;
+  --ok:#15803d; --ok-soft:#e8f6ec;
+  --warn:#b45309; --warn-soft:#fbf0dc;
+  --danger:#b91c1c; --danger-soft:#fdeaea;
+  --radius:16px;
+  --shadow:0 1px 2px rgba(38,40,44,.05),0 10px 28px -14px rgba(38,40,44,.16);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-size:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select{font-family:inherit}
+a{color:var(--brand);text-decoration:none}
+.wrap{max-width:780px;margin:0 auto;padding:14px 16px 110px}
+@media(min-width:760px){.wrap{padding-bottom:40px}}
+
+/* ===== header ===== */
+header.top{position:sticky;top:0;z-index:30;background:rgba(246,244,238,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.head-inner{max-width:780px;margin:0 auto;padding:12px 16px 10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.logo{font-size:20px;font-weight:800;letter-spacing:.5px;color:var(--brand2)}
+.logo .lab{font-size:11px;font-weight:600;color:var(--brand);background:var(--brand-soft);padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:2px}
+.head-progress{flex:1;min-width:140px}
+.head-progress .bar{height:8px;background:#e6e0d2;border-radius:99px;overflow:hidden}
+.head-progress .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),#14b8a6);border-radius:99px;transition:width .5s}
+.head-progress .txt{font-size:11.5px;color:var(--muted);margin-top:3px;display:flex;justify-content:space-between}
+.head-tools{display:flex;align-items:center;gap:6px}
+.icon-btn{width:34px;height:34px;border-radius:10px;background:var(--card);border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-size:15px;color:var(--ink);transition:.15s}
+.icon-btn:active{transform:scale(.94)}
+
+/* ===== nav ===== */
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;background:rgba(255,253,249,.97);border-top:1px solid var(--line);backdrop-filter:blur(10px)}
+nav.tabs a{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 0 10px;font-size:11px;color:var(--muted);transition:.15s}
+nav.tabs a .ic{font-size:18px;line-height:1}
+nav.tabs a.active{color:var(--brand);font-weight:700}
+nav.tabs a .badge{background:var(--accent);color:#fff;font-size:10px;min-width:16px;height:16px;border-radius:99px;display:inline-flex;align-items:center;justify-content:center;margin-left:2px}
+@media(min-width:760px){nav.tabs{position:static;border-top:none;max-width:780px;margin:0 auto;padding:0 16px;gap:8px;background:none;backdrop-filter:none}nav.tabs a{flex-direction:row;gap:6px;padding:8px 16px;border-radius:12px}nav.tabs a.active{background:var(--brand-soft)}}
+
+/* ===== generic ===== */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:14px}
+.muted{color:var(--muted)}
+.row{display:flex;align-items:center;gap:10px}
+.spread{justify-content:space-between}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 18px;border-radius:12px;font-size:15px;font-weight:600;transition:.15s;min-height:44px}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--brand);color:#fff}
+.btn-soft{background:var(--brand-soft);color:var(--brand2)}
+.btn-accent{background:var(--accent);color:#fff}
+.btn-ghost{background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.btn-danger{background:var(--danger-soft);color:var(--danger)}
+.btn-sm{padding:6px 12px;min-height:34px;font-size:13px;border-radius:9px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:99px}
+.chip-new{background:#f0ede4;color:var(--muted)}
+.chip-studying{background:var(--warn-soft);color:var(--warn)}
+.chip-mastered{background:var(--ok-soft);color:var(--ok)}
+.chip-review{background:var(--accent-soft);color:var(--accent)}
+
+/* ===== home ===== */
+.guide-banner{background:linear-gradient(135deg,#0f766e,#115e59);color:#fff;border-radius:var(--radius);padding:18px;margin-bottom:16px;box-shadow:var(--shadow)}
+.guide-banner h2{margin:0 0 6px;font-size:17px}
+.guide-banner p{margin:0;font-size:13.5px;opacity:.92;line-height:1.7}
+.guide-banner .steps{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.guide-banner .steps span{background:rgba(255,255,255,.16);border-radius:99px;padding:4px 10px;font-size:12px}
+.search-box{position:relative;margin-bottom:14px}
+.search-box input{width:100%;padding:12px 14px 12px 40px;border:1px solid var(--line);border-radius:14px;background:var(--card);font-size:15px;outline:none;box-shadow:var(--shadow)}
+.search-box input:focus{border-color:var(--brand)}
+.search-box .mag{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:16px;opacity:.6}
+.unit-card{margin-bottom:14px;overflow:hidden}
+.unit-head{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;user-select:none}
+.unit-head .u-emoji{font-size:24px;width:44px;height:44px;border-radius:12px;background:var(--brand-soft);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.unit-head .u-info{flex:1;min-width:0}
+.unit-head .u-title{font-weight:800;font-size:15.5px}
+.unit-head .u-sub{font-size:12px;color:var(--muted)}
+.unit-head .u-prog{font-size:12px;color:var(--brand);font-weight:700;white-space:nowrap}
+.unit-head .chev{color:var(--muted);font-size:13px;transition:transform .2s}
+.unit-card.open .chev{transform:rotate(180deg)}
+.unit-body{display:none;padding:0 16px 14px;border-top:1px dashed var(--line)}
+.unit-card.open .unit-body{display:block}
+.topic-row{display:flex;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px solid #f1ece0;cursor:pointer;transition:.15s}
+.topic-row:last-child{border-bottom:none}
+.topic-row:active{background:#faf7ef;border-radius:10px}
+.topic-row .dot{width:9px;height:9px;border-radius:99px;flex-shrink:0}
+.topic-row .t-main{flex:1;min-width:0}
+.topic-row .t-title{font-size:14.5px;font-weight:600;line-height:1.4}
+.topic-row .t-tag{font-size:11px;color:var(--muted)}
+.topic-row .chev{color:#c9c2b0;font-size:13px}
+.empty-tip{text-align:center;color:var(--muted);padding:30px 0;font-size:14px}
+
+/* ===== topic page ===== */
+.crumb{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:13px;color:var(--muted)}
+.crumb b{color:var(--ink)}
+.topic-hero{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px;box-shadow:var(--shadow)}
+.topic-hero h1{margin:0 0 6px;font-size:20px;line-height:1.4}
+.topic-hero .meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.step-card{margin-bottom:14px}
+.step-card .sc-head{display:flex;align-items:center;gap:10px;padding:13px 16px;cursor:pointer;user-select:none}
+.step-card .sc-head .num{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff;flex-shrink:0}
+.step-card .sc-head .st{font-weight:800;font-size:15px}
+.step-card .sc-head .chev{margin-left:auto;color:var(--muted);font-size:12px;transition:transform .2s}
+.step-card .sc-body{display:none;padding:2px 16px 16px;border-top:1px dashed var(--line)}
+.step-card.open .chev{transform:rotate(180deg)}
+.step-card.open .sc-body{display:block}
+.step-1 .num{background:#0f766e}
+.step-2 .num{background:#4f46e5}
+.step-3 .num{background:#b45309}
+.step-4 .num{background:#ea6a2e}
+.step-5 .num{background:#c026d3}
+.scene-box{background:var(--brand-soft);border-radius:12px;padding:13px 15px;font-size:14.5px;color:#0f3d38;line-height:1.8}
+.scene-box .lb{font-size:11.5px;font-weight:800;letter-spacing:1px;color:var(--brand);display:block;margin-bottom:4px}
+.und-item{display:flex;gap:10px;margin-bottom:10px}
+.und-item:last-child{margin-bottom:0}
+.und-item .idx{width:22px;height:22px;border-radius:7px;background:var(--brand-soft);color:var(--brand2);font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:3px}
+.und-item .u-t{font-weight:700;font-size:14.5px}
+.und-item .u-d{font-size:14px;color:#44474d}
+.und-item .u-d b{color:var(--brand2)}
+.dis-table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+.dis-table th,.dis-table td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.dis-table th{background:#f4f0e6;font-weight:700;white-space:nowrap}
+.dis-table td b{color:var(--brand2)}
+.dis-title{font-weight:800;font-size:14px;margin:14px 0 4px;display:flex;align-items:center;gap:6px}
+.mem-card{background:var(--accent-soft);border:1px solid #f7d9c4;border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.mem-card .m-h{font-weight:800;font-size:14px;color:var(--accent);display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.mem-card .m-h .spk{margin-left:auto;font-size:12px;color:var(--accent);background:#fff;border:1px solid #f3c8ab;border-radius:99px;padding:2px 10px;font-weight:600}
+.mem-card .m-d{font-size:14px;color:#7c3a12;line-height:1.85}
+
+/* ===== quiz ===== */
+.q-card{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;background:#fffdf9}
+.q-card .q-t{font-weight:700;font-size:14.5px;margin-bottom:10px}
+.q-card .q-t .qn{color:var(--brand);font-weight:800;margin-right:6px}
+.opt{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:7px;font-size:14px;cursor:pointer;transition:.12s;background:#fff}
+.opt .o-key{font-weight:800;color:var(--muted);flex-shrink:0}
+.opt:active{background:#f5f2e9}
+.opt.sel{border-color:var(--brand);background:var(--brand-soft)}
+.opt.correct{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--danger);background:var(--danger-soft)}
+.q-fill{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:15px;outline:none;background:#fff}
+.q-fill:focus{border-color:var(--brand)}
+.q-fill.ok{border-color:var(--ok);background:var(--ok-soft)}
+.q-fill.no{border-color:var(--danger);background:var(--danger-soft)}
+.q-explain{display:none;font-size:13px;background:#f7f4ec;border-radius:10px;padding:9px 12px;margin-top:8px;line-height:1.7;color:#4b4e55}
+.q-explain.show{display:block}
+.q-explain b{color:var(--brand2)}
+.q-explain .ok{color:var(--ok)}
+.q-explain .no{color:var(--danger)}
+.quiz-result{border-radius:12px;padding:13px 15px;margin:12px 0;font-weight:700;font-size:14.5px;text-align:center}
+.quiz-result.pass{background:var(--ok-soft);color:var(--ok)}
+.quiz-result.fail{background:var(--warn-soft);color:var(--warn)}
+.review-banner{background:var(--accent-soft);border:1px solid #f5d2b8;border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:13.5px;color:#8a4a1d}
+.review-banner b{color:var(--accent)}
+
+/* ===== review ===== */
+.review-hero{background:linear-gradient(135deg,#ea6a2e,#d9480f);color:#fff;border-radius:var(--radius);padding:18px;margin-bottom:16px;box-shadow:var(--shadow)}
+.review-hero h2{margin:0 0 4px;font-size:18px}
+.review-hero p{margin:0;font-size:13px;opacity:.94}
+.r-item{display:flex;align-items:center;gap:12px;padding:13px 15px;border:1px solid var(--line);border-radius:14px;background:var(--card);margin-bottom:10px;box-shadow:var(--shadow)}
+.r-item .r-main{flex:1;min-width:0}
+.r-item .r-title{font-weight:700;font-size:14.5px}
+.r-item .r-sub{font-size:12px;color:var(--muted)}
+.r-item .r-days{display:flex;gap:5px}
+.r-dot{width:22px;height:22px;border-radius:99px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}
+.r-dot.done{background:var(--ok-soft);color:var(--ok)}
+.r-dot.due{background:var(--accent-soft);color:var(--accent)}
+.r-dot.wait{background:#f0ede4;color:var(--muted)}
+.section-title{font-size:15px;font-weight:800;margin:18px 0 10px;display:flex;align-items:center;gap:8px}
+.section-title .bar{width:4px;height:16px;border-radius:2px;background:var(--brand);display:inline-block}
+
+/* ===== cards (元素卡) ===== */
+.flip-scene{perspective:1200px;margin:0 auto 14px;max-width:420px}
+.flip-card{position:relative;width:100%;height:250px;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+.flip-card.flipped{transform:rotateY(180deg)}
+.flip-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;box-shadow:var(--shadow)}
+.flip-front{background:linear-gradient(150deg,#0f766e,#115e59);color:#fff}
+.flip-back{background:var(--card);border:1px solid var(--line);transform:rotateY(180deg);color:var(--ink)}
+.flip-front .sym{font-size:64px;font-weight:900;letter-spacing:1px}
+.flip-front .mode-tip{font-size:13px;opacity:.85;margin-top:8px}
+.flip-back .b-name{font-size:26px;font-weight:800;color:var(--brand2)}
+.flip-back .b-sub{font-size:13px;color:var(--muted);margin-top:2px}
+.flip-back .b-hint{font-size:14px;margin-top:10px;text-align:center;line-height:1.7;color:#44474d;background:var(--accent-soft);padding:8px 12px;border-radius:10px}
+.card-prog{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.card-prog .bar{flex:1;height:8px;background:#e6e0d2;border-radius:99px;overflow:hidden}
+.card-prog .bar i{display:block;height:100%;background:linear-gradient(90deg,#ea6a2e,#f59e0b);border-radius:99px;transition:width .3s}
+.grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px;margin-top:14px}
+.mini-card{border:1px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center;background:var(--card);cursor:pointer}
+.mini-card .m-sym{font-weight:800;font-size:17px}
+.mini-card .m-name{font-size:11.5px;color:var(--muted)}
+.mini-card.done{background:var(--ok-soft);border-color:#bfe3c8}
+.mini-card.done .m-sym{color:var(--ok)}
+
+/* ===== data ===== */
+.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center;box-shadow:var(--shadow)}
+.stat .v{font-size:26px;font-weight:900;color:var(--brand2)}
+.stat .l{font-size:12px;color:var(--muted);margin-top:2px}
+.danger-zone{border:1px solid #f3c6c6;background:#fff8f6}
+.danger-zone .dz-t{color:var(--danger);font-weight:800;font-size:14px}
+.acc{overflow:hidden}
+.acc summary{cursor:pointer;font-weight:700;font-size:14.5px;padding:12px 2px;list-style:none;display:flex;align-items:center;gap:8px}
+.acc summary::-webkit-details-marker{display:none}
+.acc[open] summary{color:var(--brand)}
+
+/* ===== modal & toast ===== */
+.mask{position:fixed;inset:0;background:rgba(20,20,24,.45);z-index:60;display:none;align-items:flex-end;justify-content:center}
+.mask.show{display:flex}
+.modal{background:var(--card);border-radius:20px 20px 0 0;max-width:520px;width:100%;padding:22px 20px 20px;animation:up .22s ease}
+@media(min-width:760px){.mask{align-items:center}.modal{border-radius:20px;margin:0 16px}}
+@keyframes up{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}
+.modal h3{margin:0 0 8px;font-size:17px}
+.modal p{font-size:14px;color:#4b4e55;margin:0 0 16px}
+.modal .row{justify-content:flex-end}
+#toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%) translateY(20px);background:#26282c;color:#fff;padding:10px 18px;border-radius:99px;font-size:13.5px;opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:86vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.empty-emoji{font-size:40px;text-align:center;margin-top:8px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="head-inner">
+    <div class="logo">🧪 化学记忆工作台<span class="lab">初三 · 上册</span></div>
+    <div class="head-progress">
+      <div class="bar"><i id="hdrBar" style="width:0%"></i></div>
+      <div class="txt"><span id="hdrTxt">0/0</span><span id="hdrHint">先理解，再记忆</span></div>
+    </div>
+    <div class="head-tools">
+      <button class="icon-btn" id="fontMinus" title="减小字号">A−</button>
+      <button class="icon-btn" id="fontPlus" title="增大字号">A+</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="view"></main>
+
+<nav class="tabs" id="tabs">
+  <a href="#/" data-tab="home"><span class="ic">📚</span>学习</a>
+  <a href="#/review" data-tab="review"><span class="ic">🔁</span>复习<span class="badge" id="revBadge" style="display:none"></span></a>
+  <a href="#/cards" data-tab="cards"><span class="ic">🃏</span>元素卡</a>
+  <a href="#/data" data-tab="data"><span class="ic">📊</span>我的</a>
+</nav>
+
+<div class="mask" id="mask"><div class="modal" id="modalBox"></div></div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* ============================================================
+   内容数据（人教版九年级化学上册 · 理解式学习）
+   每个知识点 = 生活场景 → 理解 → 辨析 → 记忆 → 闯关
+   ============================================================ */
+const GUIDE = {
+  title: '这个工作台怎么用',
+  points: [
+    ['第一步 · 看懂再记', '每个知识点都按「生活场景 → 理解 → 辨析 → 记忆 → 闯关」的顺序走。先知道"为什么"，再背口诀。'],
+    ['第二步 · 学完就闯关', '每个知识点末尾有小测验，答对 80% 以上就点亮「已掌握」。错了也没关系，看解释，再来一次。'],
+    ['第三步 · 按时回来复习', '掌握后，系统会在第 2、4、7 天提醒你主动回忆：先凭记忆答题，再对照答案。'],
+    ['第四步 · 随时从 0 开始', '「我的」页可以一键清空进度重新开始，也可以导出/导入进度，换手机、换电脑都不丢。']
+  ],
+  rhythm: '9月开学前：按单元顺序每周学 2～3 个知识点，重在理解。开学后：跟着老师进度，当天学完用工作台闯关，第 2/4/7 天按提醒复习。'
+};
+
+const CURRICULUM = [
+{
+  id:'u1', n:'一', t:'走进化学世界', s:'先分清"变没变"', e:'🧪',
+  topics:[
+  {
+    id:'u1t1', t:'化学变化 vs 物理变化', tag:'概念 · 判断标准',
+    scene:'过生日吹蜡烛：蜡油滴落是"变软变形状"，蜡烛燃烧冒出黑烟是"变成了别的东西"。厨房里也一样——水烧开会冒气，鸡蛋煮熟会变硬。同样是"变"，本质完全不同。',
+    und:[
+      {h:'判断的唯一标准：有没有新物质生成', d:'物理变化：物质本身没变，只是<b>状态、形状、位置</b>变了。水变成水蒸气，还是水分子（H₂O）。化学变化：物质<b>变成了新物质</b>，比如蜡烛和氧气反应，生成了水和二氧化碳——蜡烛没了，出现了新的东西。'},
+      {h:'从微观看（预习钥匙）', d:'物理变化中，<b>分子本身不变</b>，只是分子间的间隔变大变小（蒸发、液化）。化学变化中，<b>分子被拆散、原子重新组合</b>，形成了新分子。记住：化学变化里"拆了重组"，物理变化里"还是原班人马"。'},
+      {h:'伴随现象 ≠ 判断标准', d:'发光、放热、变色、冒气泡、生成沉淀常常伴随化学变化，但<b>这些现象不能当标准</b>。反例：灯泡通电发光、放热，是物理变化；水加热冒气泡，是物理变化。'}
+    ],
+    dis:[{t:'常见"看着像化学，其实是物理"的陷阱', rows:[
+      ['灯泡通电发光', '物理变化（电能→光能，没有新物质）'],
+      ['轮胎爆炸 / 气球吹爆', '物理变化（气压变化，没有新物质）'],
+      ['火药、鞭炮爆炸', '化学变化（燃烧反应，生成新物质）'],
+      ['冰雪融化、水结冰', '物理变化（状态变，分子没变）'],
+      ['食物腐烂、铁生锈', '化学变化（生成新物质）']
+    ]}],
+    mem:[{h:'一句话口诀', d:'"化学变化看本质，新物质生成才算；伴随现象别当真，灯泡发光是反例。"<br>考试问"是不是化学变化"，只问一句：<b>有没有新物质生成？</b>'}],
+    checks:[
+      {q:'下列变化中，属于化学变化的是（　）', type:'choice', opts:['冰融化成水','蜡烛燃烧','玻璃破碎','水蒸气凝结成小水珠'], a:'B', e:'蜡烛燃烧生成了水和二氧化碳等新物质。A、C、D 都只是状态或形状改变，没有新物质生成。'},
+      {q:'判断：物质发生化学变化时，一定会发光、放热、变色或产生气体。', type:'judge', a:'错', e:'伴随现象不是判断标准。有些化学变化现象不明显（如铁生锈很缓慢），而发光放热也可能是物理变化（灯泡发光）。'},
+      {q:'从微观角度看，化学变化与物理变化的本质区别是（　）', type:'choice', opts:['分子是否运动','分子本身是否改变','分子间是否有间隔','是否有颜色变化'], a:'B', e:'化学变化中分子被拆散、原子重新组合成新分子；物理变化中分子本身不变。'},
+      {q:'判断：轮胎爆炸属于化学变化。', type:'judge', a:'错', e:'轮胎爆炸只是气体体积急剧膨胀造成的，没有生成新物质，是物理变化。'}
+    ]
+  },
+  {
+    id:'u1t2', t:'物理性质 vs 化学性质', tag:'概念 · 易混辨析',
+    scene:'买西瓜先敲一敲，是想知道它"熟不熟"；装修选铜线做电线，是因为铜"能导电"。这些"能、可以、易、会"说的都是物质的<b>性质</b>——物质的"本事"。',
+    und:[
+      {h:'性质是"本事"，变化是"做事"', d:'物理性质：<b>不需要发生化学变化</b>就能知道的性质——颜色、状态、气味、熔点、沸点、密度、硬度、溶解性、导电性、导热性。化学性质：必须在<b>化学变化</b>中才表现出来的性质——可燃性、助燃性、稳定性、氧化性、还原性、毒性、腐蚀性、酸碱性。'},
+      {h:'关键词判断法', d:'说"<b>能、可以、易、会、具有</b>"（一种能力）→ 性质；说"<b>正在、发生了、在…中</b>"（一件事）→ 变化。例："汽油能燃烧"是化学性质；"汽油正在燃烧"是化学变化。'},
+      {h:'易错点：挥发 vs 可燃', d:'汽油<b>易挥发</b>——挥发是物理变化，所以这是<b>物理性质</b>；汽油<b>可燃</b>——燃烧是化学变化，所以这是<b>化学性质</b>。判断性质类别，看它对应的变化类别！'}
+    ],
+    dis:[{t:'性质与变化的区分', rows:[
+      ['酒精易挥发', '物理性质（挥发是物理变化）'],
+      ['酒精可燃', '化学性质（燃烧是化学变化）'],
+      ['铜能导电、铁能导热', '物理性质'],
+      ['铁会生锈', '化学性质（生锈是化学变化）'],
+      ['氧气能使带火星木条复燃', '化学性质（助燃性）']
+    ]}],
+    mem:[{h:'一句话分清', d:'"<b>性质是本事，变化是做事；能易会可→性质，正在发生→变化。</b>"<br>再补一句：判断是物理还是化学性质，先问它对应的变化是物理还是化学。'}],
+    checks:[
+      {q:'"酒精易挥发"描述的是酒精的（　）', type:'choice', opts:['化学性质','物理性质','化学变化','物理变化'], a:'B', e:'挥发是物理变化，所以"易挥发"是物理性质。记住：判断性质类别，看它对应的变化类别。'},
+      {q:'判断：氧气的"助燃性"属于化学性质。', type:'judge', a:'对', e:'助燃性必须在化学变化（燃烧）中才能表现出来，属于化学性质。'},
+      {q:'下列描述属于化学性质的是（　）', type:'choice', opts:['水是无色液体','金刚石硬度大','木炭能燃烧','铁的密度是7.9g/cm³'], a:'C', e:'可燃性必须通过燃烧这一化学变化才能表现，是化学性质。其余三项不需要化学变化就能知道，是物理性质。'}
+    ]
+  },
+  {
+    id:'u1t3', t:'走进实验室：安全与仪器', tag:'实验 · 安全习惯',
+    scene:'第一次进化学实验室，最怕的不是"不会做实验"，而是"乱来"：直接凑到瓶口闻气体、酒精灯没灭就加酒精。实验安全，靠的是理解"每个规矩在防什么"。',
+    und:[
+      {h:'闻气体：扇闻法', d:'把瓶口轻轻扇向鼻子，<b>不要直接把鼻子凑到瓶口</b>。理解：你不知道瓶里是什么，万一是有刺激性或毒性的气体，直接闻会伤呼吸道。'},
+      {h:'酒精灯三规矩', d:'①用<b>火柴或打火机</b>点燃，不用燃着的酒精灯去点另一盏（会"倒火"引燃）；②熄灭用<b>灯帽盖灭</b>，不用嘴吹（可能把火吹进灯里引燃灯内酒精）；③<b>不能</b>向燃着的酒精灯里添加酒精。'},
+      {h:'加热的常识', d:'给试管里的液体加热，试管口<b>不能对着人</b>；试管外壁要擦干（否则受热不均炸裂）；加热固体时试管口略向下倾斜（防止冷凝水倒流炸裂）。'}
+    ],
+    dis:[{t:'常见错误操作 vs 正确做法', rows:[
+      ['直接凑近闻气体', '用手在瓶口轻轻扇动'],
+      ['嘴吹灭酒精灯', '用灯帽盖灭'],
+      ['向燃着的酒精灯加酒精', '先熄灭，冷却后再加'],
+      ['试管口对着人加热', '试管口斜向无人的方向']
+    ]}],
+    mem:[{h:'记忆锚点', d:'每个规矩都在防两件事：<b>伤自己、炸试管</b>。想不清规矩时，问一句"这么做会伤到谁/炸掉什么"？'}],
+    checks:[
+      {q:'判断：实验室里可以用嘴吹灭酒精灯，方便快捷。', type:'judge', a:'错', e:'必须用灯帽盖灭。用嘴吹可能把火焰吹进灯内，引燃灯内酒精，非常危险。'},
+      {q:'要闻一瓶气体的气味，正确的做法是（　）', type:'choice', opts:['直接凑到瓶口闻','用手在瓶口轻轻扇动，使少量气体飘入鼻孔','打开瓶盖深吸一口','先倒出来尝一尝'], a:'B', e:'扇闻法只让少量气体进入鼻腔，避免刺激性或有害气体伤害呼吸道。'},
+      {q:'给试管里的液体加热时，试管口应该（　）', type:'choice', opts:['对着自己方便观察','对着旁边的同学','斜向无人的方向','朝下对准桌面'], a:'C', e:'液体沸腾可能喷出，试管口不能对着任何人。'}
+    ]
+  }]
+},
+{
+  id:'u2', n:'二', t:'我们周围的空气', s:'看不见的空气', e:'🌬️',
+  topics:[
+  {
+    id:'u2t1', t:'空气的组成与测定', tag:'实验 · 体积分数',
+    scene:'夏天闷热时总觉得"喘不过气"，但空气明明是透明看不见的。它到底是什么？两百多年前，拉瓦锡用一个实验把它"拆开"了。',
+    und:[
+      {h:'空气是混合物，按体积算', d:'氮气 N₂ 占 <b>78%</b>（约 4/5），氧气 O₂ 占 <b>21%</b>（约 1/5），稀有气体 0.94%，二氧化碳 CO₂ 0.03%，其他气体和杂质 0.03%。注意：说的是<b>体积分数</b>，不是质量分数。'},
+      {h:'红磷燃烧测氧气含量的原理（理解链条）', d:'①红磷<b>只与氧气反应</b>，生成白色固体五氧化二磷 P₂O₅（白烟），不产生气体；②瓶内氧气被"拿走"，气压下降；③打开止水夹，水被压进瓶内；④进入的水的体积 ≈ <b>消耗氧气的体积 ≈ 空气体积的 1/5</b>。'},
+      {h:'为什么用红磷，不用别的', d:'不能用品（生成气体 CO₂，气压变化不明显）；不能用铁丝（空气中不燃烧）；不能用蜡烛（生成 CO₂ 气体补偿了气压）。<b>核心：反应物只消耗氧气且不产生气体。</b>'},
+      {h:'实验成功的三个条件', d:'红磷<b>足量</b>（把氧气耗完）、装置<b>气密性好</b>（不跑气不漏气）、冷却到<b>室温再读数</b>（热胀冷缩影响体积）。'}
+    ],
+    dis:[{t:'几种"看起来像氧气实验"的区别', rows:[
+      ['硫、木炭燃烧', '生成气体，不能用于测氧气含量'],
+      ['铁丝燃烧', '空气中不燃烧，无法消耗氧气'],
+      ['蜡烛燃烧', '生成 CO₂ 气体，气压几乎不变'],
+      ['红磷燃烧', '只耗氧气、生成固体，可以测']
+    ]}],
+    mem:[{h:'口诀', d:'"氮七八、氧二一、稀有零点九四。<b>磷测氧：足量、气密、冷却读</b>。"<br>理解优先：红磷把氧气"吃"成固体，瓶里空出多少，水就补进多少。'}],
+    checks:[
+      {q:'空气中含量最多的气体是（　）', type:'choice', opts:['氧气','氮气','二氧化碳','稀有气体'], a:'B', e:'氮气占 78%，氧气占 21%。记"氮七八，氧二一"。'},
+      {q:'用红磷测定空气中氧气含量时，红磷需要（　）', type:'choice', opts:['少量即可','足量，确保氧气被耗尽','越多越好，无所谓','只能用磷'], a:'B', e:'红磷必须足量，否则氧气消耗不完，测得结果偏小。'},
+      {q:'判断：测定空气中氧气含量时，可以用木炭代替红磷。', type:'judge', a:'错', e:'木炭燃烧生成 CO₂ 气体，会占据氧气的体积，气压变化不明显，测不准。'}
+    ]
+  },
+  {
+    id:'u2t2', t:'氧气的性质与三种燃烧', tag:'现象 · 必背但讲理',
+    scene:'为什么炉火越扇越旺、火柴一吹就灭？为什么潜水员要背氧气瓶？因为氧气<b>助燃</b>、还<b>供给呼吸</b>。三个燃烧实验的现象最容易背混，但理解了"氧气越足越剧烈"，就全记住了。',
+    und:[
+      {h:'氧气化学性质比较活泼', d:'氧气能<b>支持燃烧</b>（助燃性，本身不燃烧）和<b>供给呼吸</b>。注意：助燃 ≠ 可燃，氧气不是燃料。'},
+      {h:'三种燃烧，一条主线', d:'<b>氧气浓度越高，反应越剧烈，现象越"猛"。</b><br>①木炭（C）：空气中红热，氧气中<b>发白光</b>，生成使澄清石灰水变浑浊的气体（CO₂）。<br>②硫（S）：空气中<b>淡蓝色</b>火焰，氧气中<b>蓝紫色</b>火焰，生成有刺激性气味的 SO₂。<br>③铁丝（Fe）：空气中只能烧红，氧气中<b>剧烈燃烧、火星四射</b>，生成黑色固体四氧化三铁 Fe₃O₄。'},
+      {h:'铁丝实验的两个"为什么"', d:'①为什么先把铁丝绕成螺旋状？——<b>增大受热面积</b>，让铁更容易达到着火点。②为什么集气瓶底放水或细沙？——防止<b>高温熔融物溅落炸裂瓶底</b>。'}
+    ],
+    dis:[{t:'三个实验现象对比（考试最爱考）', rows:[
+      ['木炭', '氧气中发白光；生成使石灰水变浑浊的气体'],
+      ['硫', '空气中淡蓝、氧气中蓝紫火焰；生成刺激性气味气体'],
+      ['铁丝', '火星四射；生成黑色固体（瓶底要放水/细沙）']
+    ]}],
+    mem:[{h:'口诀', d:'"炭白、硫蓝紫、铁丝火星四射；瓶底放水防炸裂。<b>氧气越足，烧得越猛。</b>"'}],
+    checks:[
+      {q:'硫在氧气中燃烧的现象是（　）', type:'choice', opts:['发出白光','火星四射','发出明亮的蓝紫色火焰','产生大量白烟'], a:'C', e:'硫在氧气中燃烧发出明亮的蓝紫色火焰；在空气中是淡蓝色火焰。火星四射是铁丝的现象。'},
+      {q:'铁丝在氧气中燃烧时，集气瓶底部要放少量水或细沙，目的是（　）', type:'choice', opts:['使铁丝燃烧更剧烈','防止生成物污染空气','防止高温熔融物溅落炸裂瓶底','降低反应温度'], a:'C', e:'铁丝燃烧生成的高温熔融物（Fe₃O₄）温度很高，直接接触瓶底会炸裂。'},
+      {q:'判断：氧气具有可燃性，可以作燃料。', type:'judge', a:'错', e:'氧气是助燃剂（支持燃烧），本身不能燃烧。燃料必须是可燃物。'}
+    ]
+  },
+  {
+    id:'u2t3', t:'实验室制取氧气', tag:'实验 · 装置与步骤',
+    scene:'医院的氧气瓶、潜水员的氧气瓶，氧气从哪来？工业上从空气中"分离"出来（物理变化）；实验室里则用化学反应"制造"（化学变化）。两条路，原理完全不同。',
+    und:[
+      {h:'工业制氧 = 物理变化', d:'分离液态空气：先把空气降温加压变成液态，再升温，<b>利用氮气、氧气沸点不同</b>，氮气先蒸发出来，剩下的主要是液氧。整个过程没有新物质生成，是<b>物理变化</b>。'},
+      {h:'实验室三种方法（理解选哪个）', d:'①过氧化氢 H₂O₂ + 二氧化锰 MnO₂（催化剂）→ 水 + 氧气：<b>常温</b>，安全，最常用；②高锰酸钾 KMnO₄ 加热 → 锰酸钾 + 二氧化锰 + 氧气：需加热；③氯酸钾 KClO₃ + MnO₂ 加热 → 氯化钾 + 氧气。'},
+      {h:'催化剂是什么', d:'改变反应速率，但<b>本身的质量和化学性质在反应前后都不变</b>。理解成"红娘"：帮你更快成事，但自己不参与结果。MnO₂ 不是反应物，写在箭头上方。'},
+      {h:'收集方法为什么这么选', d:'氧气<b>不易溶于水</b> → 可用<b>排水法</b>（收集的气体更纯）；氧气<b>密度比空气大</b> → 可用<b>向上排空气法</b>（瓶口朝上）。'},
+      {h:'操作顺序：先理解再背', d:'顺序口诀"<b>查、装、定、点、收、移、熄</b>"（检查气密性→装药品→固定→点燃→收集→移出导管→熄灭）。关键在最后两步：<b>先移导管再熄灯</b>——否则水槽里的水会倒吸进热的试管，炸裂试管。'}
+    ],
+    dis:[{t:'制氧 vs 制气常见坑', rows:[
+      ['工业制氧', '物理变化（分离液态空气）'],
+      ['实验室制氧', '化学变化（有氧气生成）'],
+      ['MnO₂ 在 H₂O₂ 分解中', '催化剂，质量和化学性质不变'],
+      ['排水法收集', '氧气不易溶于水'],
+      ['向上排空气法收集', '氧气密度比空气大']
+    ]}],
+    mem:[{h:'顺序口诀（先理解最后两步）', d:'"查装定点收移熄"——最后一定是<b>先移导管、后熄灯</b>，防倒吸炸管。理解了这个"为什么"，顺序就忘不了。'}],
+    checks:[
+      {q:'判断：工业上利用分离液态空气的方法制取氧气，属于化学变化。', type:'judge', a:'错', e:'分离液态空气是利用沸点不同把氧气、氮气分开，没有生成新物质，是物理变化。'},
+      {q:'实验室用过氧化氢制取氧气时，二氧化锰的作用是（　）', type:'choice', opts:['作反应物','作催化剂，加快反应速率','作生成物','吸收氧气'], a:'B', e:'MnO₂ 是催化剂，改变反应速率，本身质量和化学性质不变。'},
+      {q:'用排水法收集氧气，是因为氧气（　）', type:'choice', opts:['密度比空气大','不易溶于水','能支持燃烧','比空气轻'], a:'B', e:'不易溶于水才能用排水法；密度比空气大对应的是向上排空气法。'},
+      {q:'实验室用高锰酸钾制氧气并用排水法收集，实验结束时应该（　）', type:'choice', opts:['先熄灭酒精灯，再移出导管','先移出导管，再熄灭酒精灯','同时进行','先停止加热，等冷却后再移导管'], a:'B', e:'先移出导管再熄灯，防止水倒吸入热的试管导致炸裂。'}
+    ]
+  }]
+},
+{
+  id:'u3', n:'三', t:'物质构成的奥秘', s:'化学的"微观钥匙"', e:'🔬',
+  topics:[
+  {
+    id:'u3t1', t:'分子和原子', tag:'微观 · 理解的钥匙',
+    scene:'喷一下香水，整个房间都能闻到——香水"没长腿"，是怎么跑过去的？糖放进水里不见了，水却变甜了——糖去哪了？答案都在一个你看不见的世界里：微观世界。',
+    und:[
+      {h:'物质由微观粒子构成', d:'分子、原子、离子是构成物质的微观粒子。<b>分子是保持物质化学性质的最小粒子</b>（注意"最小"是在"保持化学性质"这个意义下说的，分子内部还有原子）。'},
+      {h:'分子的三大特征（配生活例子）', d:'①<b>很小</b>：一滴水里约有 10²¹ 个水分子；②<b>不断运动</b>：温度越高运动越快（所以夏天气味更浓、湿衣服热天干得快）；③<b>分子之间有间隔</b>：气体好压缩（间隔大）、热胀冷缩、1+1 体积的水和酒精混合不等于 2。'},
+      {h:'用微观解释宏观（考试核心）', d:'<b>物理变化</b>：分子本身没变，只是间隔变（水蒸发）；<b>化学变化</b>：分子被拆散成原子，原子重新组合成新分子（电解水：水分子→氢原子+氧原子→氢气分子+氧气分子）。'},
+      {h:'原子是化学变化中的最小粒子', d:'化学变化中，<b>原子种类和数目不变</b>，只是重新组合——就像积木：拆开重拼，积木块一个不少。这就是质量守恒的微观根源。'}
+    ],
+    dis:[{t:'分子 vs 原子', rows:[
+      ['分子', '由原子构成；化学变化中可再分（拆成原子）'],
+      ['原子', '化学变化中不可再分；直接构成物质（金属、稀有气体等）'],
+      ['"分子一定比原子大"', '错误！不同物质无法直接比大小'],
+      ['"分子能运动，原子不能"', '错误！微观粒子都在运动']
+    ]}],
+    mem:[{h:'一句话总结', d:'"一微小、二运动、三间隔；<b>物理变化分子不变，化学变化分子拆散重组。</b>"'}],
+    checks:[
+      {q:'闻到远处飘来的花香，用分子观点解释是（　）', type:'choice', opts:['分子之间有间隔','分子在不断地运动','分子很小','分子可以再分'], a:'B', e:'花香分子不断运动扩散到我们周围，才能被闻到。'},
+      {q:'判断：水蒸发变成水蒸气，水分子变成了氢气和氧气。', type:'judge', a:'错', e:'水蒸发是物理变化，分子本身不变，只是分子间的间隔变大。变成氢气和氧气的是化学变化（电解水）。'},
+      {q:'化学变化中的最小粒子是（　）', type:'choice', opts:['分子','原子','电子','质子'], a:'B', e:'化学变化中原子种类和数目不变，只是重新组合，所以原子是化学变化中的最小粒子。'}
+    ]
+  },
+  {
+    id:'u3t2', t:'原子的结构', tag:'微观 · 结构决定行为',
+    scene:'一个原子有多小？把它放大一亿倍才像乒乓球那么大。但就是这么小的东西，内部却像一个"迷你太阳系"。',
+    und:[
+      {h:'原子 = 原子核 + 核外电子', d:'原子核由<b>质子（+）</b>和<b>中子（0）</b>构成，居于中心、体积很小，但<b>几乎集中了原子的全部质量</b>；电子（−）在核外高速运动，按能量分层排布（第一层最多 2 个，第二层最多 8 个）。'},
+      {h:'为什么原子不显电性', d:'质子数 = 核电荷数 = 核外电子数。正电荷和负电荷<b>数目相等、相互抵消</b>，所以整个原子不带电。'},
+      {h:'相对原子质量 ≈ 质子数 + 中子数', d:'质子和中子质量几乎相等，电子质量极小可忽略。以碳-12 原子质量的 1/12 为标准，其他原子的质量与之相比，得到相对原子质量（是个比值，没有单位）。'},
+      {h:'什么决定了"你是谁"', d:'<b>质子数（核电荷数）决定原子种类</b>：质子数不同就是不同元素。质子数相同的一类原子，统称一种元素。'}
+    ],
+    dis:[{t:'易错点', rows:[
+      ['所有原子都有中子吗', '不一定！普通氢原子只有 1 个质子，没有中子'],
+      ['原子是实心小球吗', '不是，原子内部绝大部分是"空的"'],
+      ['电子质量重要吗', '可忽略，原子质量 ≈ 质子 + 中子'],
+      ['原子带电吗', '不显电性（质子数 = 电子数）']
+    ]}],
+    mem:[{h:'一句话总结', d:'"<b>质子定种类，中子配质量，电子排队转，正负相抵消。</b>"<br>记个例外：氢原子没有中子。'}],
+    checks:[
+      {q:'原子中质子数一定等于（　）', type:'choice', opts:['中子数','核外电子数','相对原子质量','电子层数'], a:'B', e:'质子数 = 核电荷数 = 核外电子数，正负电荷抵消，原子不显电性。'},
+      {q:'判断：所有原子中都含有质子、中子和电子。', type:'judge', a:'错', e:'普通氢原子只有质子和电子，没有中子。'},
+      {q:'已知某原子的质子数为 11，中子数为 12，它的相对原子质量约为（　）', type:'choice', opts:['11','12','23','1'], a:'C', e:'相对原子质量 ≈ 质子数 + 中子数 = 11 + 12 = 23。'}
+    ]
+  },
+  {
+    id:'u3t3', t:'元素与元素符号', tag:'记忆 · 但先懂规则',
+    scene:'补钙要"钙"，碘盐加"碘"，牙膏含"氟"——生活中到处是元素。元素不是一个一个的"个"，而是一类原子的"统称"。',
+    und:[
+      {h:'元素的定义（抠字眼）', d:'元素是<b>质子数（核电荷数）相同的一类原子的总称</b>。"一类""总称"→ 元素是<b>宏观概念</b>，只讲<b>种类</b>，不讲个数。可以说"水由氢元素和氧元素组成"，但不能说"水由 2 个氢元素组成"。'},
+      {h:'元素符号的写法', d:'<b>一大二小</b>：第一个字母大写，第二个字母小写。氢 H、氦 He、钠 Na、氯 Cl。写错大小写，意思完全不同（Co 钴 vs CO 一氧化碳）。'},
+      {h:'元素符号的三层含义', d:'如"H"：①表示氢元素（宏观）；②表示一个氢原子（微观）；③（前面有系数时）2H 表示 2 个氢原子。'},
+      {h:'自然界元素分布', d:'地壳中含量前四：<b>氧、硅、铝、铁</b>（O、Si、Al、Fe）；生物体中含量最多的是<b>氧</b>；空气中含量最多的是<b>氮</b>（元素角度）。'}
+    ],
+    dis:[{t:'元素 vs 原子（高频易混）', rows:[
+      ['元素', '宏观概念，只讲种类不讲个数'],
+      ['原子', '微观粒子，既讲种类也讲个数'],
+      ['"水由氢元素和氧元素组成"', '对（宏观描述）'],
+      ['"水由 2 个氢原子和 1 个氧原子构成"', '对（微观描述，指一个水分子）'],
+      ['"水由 2 个氢元素和 1 个氧元素组成"', '错！元素不讲个数']
+    ]}],
+    mem:[{h:'地壳含量顺口溜', d:'"<b>养闺女贴给哪家美</b>"→ 氧硅铝铁钙（O、Si、Al、Fe、Ca），地壳含量前五。'}],
+    checks:[
+      {q:'判断：水是由 2 个氢元素和 1 个氧元素组成的。', type:'judge', a:'错', e:'元素是宏观概念，只讲种类不讲个数。应说"水由氢元素和氧元素组成"。'},
+      {q:'"2H"表示（　）', type:'choice', opts:['2 个氢元素','2 个氢原子','氢分子','氢元素'], a:'B', e:'元素符号前加数字表示原子个数，2H 表示 2 个氢原子。'},
+      {q:'地壳中含量最多的元素是（　）', type:'choice', opts:['硅','铁','铝','氧'], a:'D', e:'地壳中元素含量前四：氧、硅、铝、铁。'}
+    ]
+  },
+  {
+    id:'u3t4', t:'物质的分类：混合物/纯净物/单质/化合物', tag:'概念 · 分类树',
+    scene:'矿泉水和蒸馏水都是"水"，但一个是混合物、一个是纯净物；氧气和臭氧都是"氧"的东西，但一个是单质、一个也是单质（不同单质）。分类是化学的第一张地图。',
+    und:[
+      {h:'第一刀：混合物 vs 纯净物', d:'<b>混合物</b>：由两种或多种物质混合而成，各成分保持自己的性质（空气、海水、矿泉水、稀有气体）。<b>纯净物</b>：只由一种物质组成，有固定的化学式（水、氧气、二氧化碳）。'},
+      {h:'第二刀：单质 vs 化合物', d:'<b>单质</b>：由同种元素组成的纯净物（O₂、Fe、He）。<b>化合物</b>：由不同种元素组成的纯净物（H₂O、CO₂、NaCl）。'},
+      {h:'第三刀：氧化物', d:'化合物里再细分：由<b>两种元素组成、其中一种是氧</b>的化合物叫氧化物（CO₂、Fe₃O₄、CaO）。注意：O₂ 是单质不是氧化物；KClO₃ 含三种元素也不是氧化物。'},
+      {h:'两个经典陷阱', d:'①<b>冰水混合物是纯净物</b>：冰和水都是 H₂O，是同一种物质！②<b>稀有气体是混合物</b>：氦、氖、氩等多种气体混在一起。'}
+    ],
+    dis:[{t:'分类判断表', rows:[
+      ['空气、海水、矿泉水', '混合物'],
+      ['冰水混合物', '纯净物（都是 H₂O）'],
+      ['氧气 O₂、铁 Fe、氦气 He', '单质（同种元素）'],
+      ['水 H₂O、二氧化碳 CO₂、氯化钠 NaCl', '化合物'],
+      ['CO₂、Fe₃O₄、CaO', '氧化物（两种元素，含氧）'],
+      ['高锰酸钾 KMnO₄', '化合物（三种元素，不是氧化物）']
+    ]}],
+    mem:[{h:'一句话总结', d:'"一物一质是纯净，多种掺和是混合；<b>单质一种元素，化合物多元素；含氧两元素，才是氧化物。</b>"'}],
+    checks:[
+      {q:'判断：冰水混合物属于混合物。', type:'judge', a:'错', e:'冰和水都是由水分子构成的同一种物质，所以冰水混合物是纯净物。'},
+      {q:'下列物质属于氧化物的是（　）', type:'choice', opts:['氧气 O₂','高锰酸钾 KMnO₄','二氧化碳 CO₂','氯化钠 NaCl'], a:'C', e:'氧化物是"两种元素组成且含氧"的化合物。CO₂ 符合；O₂ 是单质；KMnO₄ 含三种元素；NaCl 不含氧。'},
+      {q:'判断：稀有气体是纯净物。', type:'judge', a:'错', e:'稀有气体是氦、氖、氩等多种气体的混合物。'}
+    ]
+  }]
+},
+{
+  id:'u4', n:'四', t:'自然界的水', s:'从水看世界', e:'💧',
+  topics:[
+  {
+    id:'u4t1', t:'水的净化', tag:'实验 · 每步除什么',
+    scene:'野外露营，河里的浑水能直接喝吗？不能。那怎么把它变成能喝的水？净化其实是一道"流水线"：每一步都负责除掉一种东西。',
+    und:[
+      {h:'净化流程 = 每步除一样', d:'①<b>静置沉淀</b>：大颗粒泥沙因重力下沉（除大颗粒不溶物）；②<b>过滤</b>：把不溶性固体杂质留在滤纸上（除不溶物）；③<b>吸附</b>：活性炭疏松多孔，吸附色素和异味（物理变化）；④<b>消毒</b>：加氯气/臭氧杀菌（化学变化）；⑤<b>蒸馏</b>：加热蒸发再冷凝，得到几乎纯净的水（净化程度最高）。'},
+      {h:'过滤操作"一贴二低三靠"（理解每个为什么）', d:'一贴：滤纸紧贴漏斗内壁（不留气泡，否则滤液从缝隙漏过）；二低：滤纸边缘低于漏斗口、液面低于滤纸边缘（防液体从滤纸边缘溢出）；三靠：烧杯口靠玻璃棒（引流）、玻璃棒靠三层滤纸一侧、漏斗下端管口靠烧杯内壁（防液体飞溅）。'},
+      {h:'净化程度排序', d:'蒸馏 > 消毒后的自来水 > 吸附 > 过滤 > 沉淀。<b>蒸馏是净化程度最高的</b>（实验室制取纯水的方法）。'}
+    ],
+    dis:[{t:'三种"看起来差不多"的操作', rows:[
+      ['过滤', '除去不溶性杂质（物理）'],
+      ['活性炭吸附', '除去色素、异味（物理）'],
+      ['消毒（加氯/臭氧）', '杀灭细菌微生物（化学）'],
+      ['蒸馏', '几乎得到纯水（物理，但最彻底）']
+    ]}],
+    mem:[{h:'流水线口诀', d:'"<b>沉降过滤加吸附，消毒蒸馏到纯水。</b>"<br>问"每一步除掉什么"，别背定义，顺着"杂质越来越大→越来越小"的逻辑走。'}],
+    checks:[
+      {q:'净化水的过程中，活性炭的作用是（　）', type:'choice', opts:['杀菌消毒','吸附色素和异味','除去可溶性杂质','使水变纯净'], a:'B', e:'活性炭疏松多孔，能吸附色素和异味，是物理变化；杀菌靠消毒，除不溶物靠过滤。'},
+      {q:'净化程度最高的净水方法是（　）', type:'choice', opts:['沉淀','过滤','吸附','蒸馏'], a:'D', e:'蒸馏加热蒸发再冷凝，得到的水几乎不含任何杂质，净化程度最高。'},
+      {q:'判断：过滤可以除去水中的可溶性杂质。', type:'judge', a:'错', e:'过滤只能除去不溶性固体杂质。可溶性杂质（如矿物质）要用蒸馏等方法去除。'}
+    ]
+  },
+  {
+    id:'u4t2', t:'水的组成（电解水实验）', tag:'实验 · 由现象推结论',
+    scene:'"水能变成氢气和氧气？"听起来像魔法，但 19 世纪的科学家真的做到了——通上电，水就"分家"了。这个实验的价值不只是现象，而是它教会你：怎么从实验推结论。',
+    und:[
+      {h:'电解水实验现象', d:'通电后，两电极都有气泡产生。正极产生<b>氧气</b>，负极产生<b>氢气</b>（<b>正氧负氢</b>），体积比约为 <b>1 : 2</b>（正极 1 份氧气，负极 2 份氢气）。检验：正极气体能使带火星木条复燃（是氧气）；负极气体能燃烧、产生淡蓝色火焰（是氢气）。'},
+      {h:'由现象推结论（考试思维）', d:'水通电分解生成氢气和氧气 → 氢气由氢元素组成、氧气由氧元素组成 → 根据<b>化学反应前后元素种类不变</b>，推出<b>水由氢元素和氧元素组成</b>。这个"由生成物反推反应物成分"的思路，以后会反复用。'},
+      {h:'水的化学式 H₂O 怎么来的', d:'每个水分子由 <b>2 个氢原子和 1 个氧原子</b>构成。2H₂O 通电 → 2H₂↑ + O₂↑，注意氢气和氧气的<b>体积比 2:1、分子个数比 2:1</b>。'}
+    ],
+    dis:[{t:'电解水实验易错点', rows:[
+      ['正极气体', '氧气（能使带火星木条复燃）'],
+      ['负极气体', '氢气（能燃烧）'],
+      ['体积比', '正极 : 负极 = 1 : 2（氢二氧一）'],
+      ['结论', '水由氢、氧两种元素组成']
+    ]}],
+    mem:[{h:'口诀', d:'"<b>正氧负氢，氢二氧一</b>；水通电，氢氧分离。<br>记住：实验现象记"谁在哪个极"，结论记"水由氢氧两种元素组成"。'}],
+    checks:[
+      {q:'电解水时，正极产生的气体是（　）', type:'choice', opts:['氢气','氧气','二氧化碳','水蒸气'], a:'B', e:'正氧负氢：正极产生氧气（能使带火星木条复燃），负极产生氢气。'},
+      {q:'电解水时，正极与负极产生气体的体积比约为（　）', type:'choice', opts:['1:1','1:2','2:1','1:3'], a:'B', e:'正极氧气 : 负极氢气 = 1 : 2，即"氢二氧一"。'},
+      {q:'电解水的实验结论是（　）', type:'choice', opts:['水由氢气和氧气组成','水由氢元素和氧元素组成','水是混合物','水中含有氢分子'], a:'B', e:'反应前后元素种类不变，生成物含氢、氧元素，所以水由氢元素和氧元素组成。水是纯净物，不含游离的氢分子。'}
+    ]
+  },
+  {
+    id:'u4t3', t:'化学式与化合价', tag:'记忆 · 先懂"为什么"',
+    scene:'为什么水写 H₂O 而不是 HO？为什么食盐是 NaCl 而不是 NaCl₂？因为原子"牵手"是有配比规则的——这个规则就是化合价。',
+    und:[
+      {h:'化合价的本质：原子结合的配比', d:'原子在形成化合物时，会得失电子或共用电子对。钠 Na 失去 1 个电子（显 +1 价），氯 Cl 得到 1 个电子（显 −1 价），所以 1 个 Na 配 1 个 Cl → NaCl。镁 Mg 失去 2 个电子（+2 价），需要 2 个 Cl（−1 价）来平衡 → MgCl₂。<b>化合价就是原子结合时的"配比密码"。</b>'},
+      {h:'化合价口诀（常见价）', d:'钾钠氢银正一价，钙镁钡锌正二价；<br>铝正三，硅正四，氧负二，氯负一；<br>铁有二价有三价，铜有一价有二价；<br>氟氯溴碘负一价，硫有负二正四六。'},
+      {h:'化学式书写规则', d:'①化合物中，<b>正价在前、负价在后</b>；②正负化合价<b>代数和为零</b>；③用"交叉法"定下标：把化合价数值交叉写在对方右下角，再约简。例：Al(+3) 和 O(−2) → Al₂O₃。'},
+      {h:'单质的化学式', d:'金属和稀有气体直接写元素符号（Fe、He）；非金属气体要写"₂"（H₂、O₂、N₂、Cl₂）；其他非金属固体可写元素符号（C、S、P）。'}
+    ],
+    dis:[{t:'化合价与化学式易错点', rows:[
+      ['O₂ 中的"2"', '表示一个氧分子含 2 个氧原子'],
+      ['2O 中的"2"', '表示 2 个氧原子'],
+      ['H₂O₂ 中氧的化合价', '−1 价（特殊，不是 −2！过氧化氢）'],
+      ['化合物中元素化合价代数和', '一定为零（判断化学式对错的方法）']
+    ]}],
+    mem:[{h:'口诀卡', d:'"钾钠氢银正一价，钙镁钡锌正二价；铝三硅四氧负二，氯负一、铁二三、铜一二。"<br>用法：写化学式时心里默念"正前负后、代数和为零"。'}],
+    checks:[
+      {q:'在 NaCl 中，钠的化合价为 +1，氯的化合价为 −1。化合物中正负化合价代数和为（　）', type:'choice', opts:['+1','−1','0','2'], a:'C', e:'任何化合物中，正负化合价的代数和都为零，这是检验化学式是否正确的依据。'},
+      {q:'铝的化合价为 +3，氧的化合价为 −2，铝的氧化物的化学式是（　）', type:'choice', opts:['AlO','Al₂O₃','Al₃O₂','AlO₂'], a:'B', e:'交叉法：+3 和 −2 交叉 → Al₂O₃，正负代数和为 0。'},
+      {q:'判断：H₂O₂（过氧化氢）中氧元素的化合价是 −2 价。', type:'judge', a:'错', e:'过氧化氢中氧为 −1 价（H 是 +1，两个 H 共 +2，两个 O 合计 −2，每个 O 为 −1）。'}
+    ]
+  }]
+},
+{
+  id:'u5', n:'五', t:'化学方程式', s:'化学的"记账本"', e:'⚖️',
+  topics:[
+  {
+    id:'u5t1', t:'质量守恒定律', tag:'定律 · 用微观看懂',
+    scene:'蜡烛越烧越短，质量"消失"了？铁钉放久了生锈，反而变重了？其实质量没有消失，只是换了个地方待着。',
+    und:[
+      {h:'定律内容', d:'<b>参加化学反应</b>的各物质的质量总和，等于<b>反应后生成</b>的各物质的质量总和。注意"参加反应的"——有剩余的反应物不算。'},
+      {h:'为什么守恒（微观解释）', d:'化学反应中，原子只是重新组合：反应前后，<b>原子种类不变、原子数目不变、原子质量不变</b>（"三不变"）→ 所以物质总质量不变。就像积木拆了重拼，积木块一个不少。'},
+      {h:'"看起来不守恒"的两种情况', d:'①蜡烛燃烧：生成的水蒸气和 CO₂ <b>跑到空气里</b>了，称量固体会觉得"变轻"——但如果在密闭容器里称，质量不变；②镁条燃烧：吸收了空气中的氧气，生成 MgO，所以"变重"。<b>验证质量守恒的实验要在密闭容器中进行。</b>'},
+      {h:'质量守恒的"变"与"不变"', d:'不变：原子种类/数目/质量、元素种类/质量、物质总质量。变：物质的种类（分子种类）、分子的数目（可能变）。'}
+    ],
+    dis:[{t:'质量守恒易错点', rows:[
+      ['蜡烛变短了', '不是违反定律，生成物跑进空气了'],
+      ['镁条燃烧变重', '吸收了氧气，符合定律'],
+      ['反应前后不变', '原子种类、数目、质量；元素种类、质量'],
+      ['反应前后可能变', '分子种类一定变，分子数目可能变']
+    ]}],
+    mem:[{h:'一句话总结', d:'"<b>原子三不变：种类、数目、质量；密闭称量防跑气。</b>"<br>问"为什么守恒"，永远答微观的"原子三不变"，不是背定义。'}],
+    checks:[
+      {q:'化学反应前后，一定不变的是（　）', type:'choice', opts:['分子种类','分子数目','原子种类和数目','物质种类'], a:'C', e:'化学变化中原子只重组不消失，种类、数目、质量都不变；分子种类一定变（有新分子生成）。'},
+      {q:'镁条在空气中燃烧后，剩余固体质量比镁条大，这是因为（　）', type:'choice', opts:['违背了质量守恒定律','镁条变多了','吸收了空气中的氧气','生成了其他金属'], a:'C', e:'镁与氧气反应生成氧化镁，增加的正是参加反应的氧气质量，符合质量守恒。'},
+      {q:'判断：验证质量守恒定律时，有气体参加或生成的反应必须在密闭容器中进行。', type:'judge', a:'对', e:'否则气体逸散，称量结果会"看起来不守恒"。'}
+    ]
+  },
+  {
+    id:'u5t2', t:'化学方程式的书写与配平', tag:'技能 · 四步成式',
+    scene:'化学方程式是化学的"世界语"：不管哪个国家的人，看到 2H₂ + O₂ → 2H₂O 都明白。关键不是背，而是学会"翻译"和"对账"。',
+    und:[
+      {h:'书写四步（先懂再练）', d:'①<b>写</b>：左边反应物、右边生成物，中间画短线（如 P + O₂ — P₂O₅）；②<b>配</b>：在化学式前配系数，让<b>两边每种原子的个数相等</b>（质量守恒！）；③<b>注</b>：标反应条件（点燃/加热/催化剂）和气体↑、沉淀↓；④<b>等</b>：短线改成等号。'},
+      {h:'配平方法一：最小公倍数法', d:'例：P + O₂ → P₂O₅。找出现次数少且两边原子数不同的元素——氧：左边 2 个，右边 5 个，最小公倍数 10 → O₂ 配 5、P₂O₅ 配 2，再看磷：4P。最后：<b>4P + 5O₂ →(点燃) 2P₂O₅</b>。'},
+      {h:'配平方法二：观察法', d:'先配复杂的物质（含原子种类多的），再配单质。例：CH₄ + O₂ → CO₂ + H₂O，先配 C、H，最后配 O₂ → CH₄ + 2O₂ →(点燃) CO₂ + 2H₂O。'},
+      {h:'四个常见错误', d:'①乱改化学式下标（把 H₂O 改成 H₂O₂ 来配平——绝对禁止！）；②漏写条件；③漏标↑↓；④系数不是最简整数比。'}
+    ],
+    dis:[{t:'配平 vs 改下标（最重要的一条红线）', rows:[
+      ['可以改的', '化学式前面的系数'],
+      ['绝对不能改的', '化学式右下角的数字（下标）——改了就是另一种物质'],
+      ['P + O₂ → P₂O₅ 配平结果', '4P + 5O₂ —点燃→ 2P₂O₅'],
+      ['检查方法', '两边各原子个数分别相等']
+    ]}],
+    mem:[{h:'四步口诀', d:'"<b>写配注等，四步成式；配平只动系数，绝不改下标。</b>"<br>写完一定检查：左边原子数 = 右边原子数。'}],
+    checks:[
+      {q:'配平化学方程式时，正确的做法是（　）', type:'choice', opts:['可以改变化学式的下标','在化学式前面添加合适的系数','随便添加数字','删除生成物'], a:'B', e:'只能改系数，下标代表物质组成，改了就是另一种物质。'},
+      {q:'化学方程式 4P + 5O₂ —点燃→ 2P₂O₅ 中，磷和氧气的化学计量数之比是（　）', type:'choice', opts:['4:5','5:4','2:1','1:1'], a:'A', e:'P 系数 4，O₂ 系数 5，所以是 4:5。'},
+      {q:'判断：化学方程式"P + O₂ —点燃→ P₂O₅"已经配平，可以直接使用。', type:'judge', a:'错', e:'两边原子数不相等：左边 1 个 P、2 个 O，右边 2 个 P、5 个 O。正确是 4P + 5O₂ —点燃→ 2P₂O₅。'}
+    ]
+  },
+  {
+    id:'u5t3', t:'常见化学方程式（记忆卡）', tag:'记忆 · 理解每个反应的"故事"',
+    scene:'方程式不用背 100 个，把常考的 8 个反应"讲成故事"：谁和谁反应、生成了什么、什么现象、什么条件。记住"故事"，方程式自然就写出来了。',
+    und:[
+      {h:'第一组：实验室制氧气', d:'①过氧化氢：2H₂O₂ —MnO₂→ 2H₂O + O₂↑（常温，催化剂）<br>②高锰酸钾：2KMnO₄ —加热→ K₂MnO₄ + MnO₂ + O₂↑（试管口放棉花防粉末堵塞）<br>③氯酸钾：2KClO₃ —MnO₂加热→ 2KCl + 3O₂↑'},
+      {h:'第二组：三种燃烧（现象对应）', d:'④木炭：C + O₂ —点燃→ CO₂（发白光）<br>⑤硫：S + O₂ —点燃→ SO₂（蓝紫色火焰）<br>⑥铁丝：3Fe + 2O₂ —点燃→ Fe₃O₄（火星四射，黑色固体）'},
+      {h:'第三组：碳的氧化物（单元6主角）', d:'⑦CO₂ 检验：CO₂ + Ca(OH)₂ → CaCO₃↓ + H₂O（澄清石灰水变浑浊）<br>⑧CO 燃烧：2CO + O₂ —点燃→ 2CO₂（蓝色火焰）<br>⑨CO₂ 与水：CO₂ + H₂O → H₂CO₃（碳酸使石蕊变红）'}
+    ],
+    dis:[{t:'三组方程式的记忆钩子', rows:[
+      ['制氧气', '都是"含氧物质 → 氧气"，条件是常温/加热'],
+      ['三种燃烧', '都是"可燃物 + O₂ —点燃→ 氧化物"'],
+      ['CO₂ 相关', '检验必用澄清石灰水，现象"变浑浊"'],
+      ['配平检查', '两边原子个数相等、系数最简']
+    ]}],
+    mem:[{h:'记忆方法：按"反应类型"分组背', d:'不要一条条孤立背。先背"骨架"：<b>燃烧 = 可燃物 + O₂ → 氧化物</b>；<b>实验室制气 = 含氧物质 → 氧气</b>；<b>CO₂ 检验 = 二氧化碳 + 石灰水 → 碳酸钙↓ + 水</b>。骨架对了，系数用配平法补。'}],
+    checks:[
+      {q:'检验二氧化碳常用的试剂是（　）', type:'choice', opts:['紫色石蕊溶液','澄清石灰水','酚酞溶液','蒸馏水'], a:'B', e:'CO₂ 能使澄清石灰水变浑浊（生成 CaCO₃ 沉淀），这是检验 CO₂ 的常用方法。'},
+      {q:'铁丝在氧气中燃烧的化学方程式是（　）', type:'choice', opts:['2Fe + O₂ —点燃→ 2FeO','3Fe + 2O₂ —点燃→ Fe₃O₄','Fe + O₂ —点燃→ Fe₂O₃','4Fe + 3O₂ —点燃→ 2Fe₂O₃'], a:'B', e:'铁丝燃烧生成四氧化三铁 Fe₃O₄（黑色固体），不是 FeO 或 Fe₂O₃。'}
+    ]
+  }]
+},
+{
+  id:'u6', n:'六', t:'碳和碳的氧化物', s:'一个碳，两种脾气', e:'💎',
+  topics:[
+  {
+    id:'u6t1', t:'碳单质：金刚石、石墨、C60', tag:'结构 · 决定性质',
+    scene:'铅笔芯和钻石，一个是"便宜货"一个是"奢侈品"——但它们的成分都是碳！同样的碳原子，为什么一个软得能写字，一个硬得能划玻璃？',
+    und:[
+      {h:'结构决定性质（本单元灵魂）', d:'金刚石：碳原子排列成<b>正四面体网状结构</b>，每个碳原子连 4 个碳——非常结实 → <b>天然最硬</b>，做钻头、切割玻璃。<br>石墨：碳原子排列成<b>层状结构</b>，层间容易滑动 → <b>软</b>，能做铅笔芯、润滑剂；层内电子能自由移动 → <b>能导电</b>，做电极。'},
+      {h:'C60：足球分子', d:'60 个碳原子组成一个足球状的<b>分子</b>（C₆₀），是分子，不是原子直接构成的。它开启了"纳米材料"时代。'},
+      {h:'同素异形体概念', d:'同一种元素组成的不同<b>单质</b>（金刚石、石墨、C60）互为同素异形体。它们<b>化学性质相似</b>（都是碳），<b>物理性质差异大</b>（结构不同）。'}
+    ],
+    dis:[{t:'金刚石 vs 石墨', rows:[
+      ['结构', '正四面体网状 / 层状'],
+      ['硬度', '天然最硬 / 软'],
+      ['导电性', '不导电 / 能导电'],
+      ['用途', '钻头、切割 / 铅笔芯、电极、润滑剂'],
+      ['化学性质', '相似（都是碳单质）']
+    ]}],
+    mem:[{h:'一句话总结', d:'"<b>结构决定性质，性质决定用途。</b><br>金刚钻（硬），石墨软（层状好滑动），足球 C60（分子）。"'}],
+    checks:[
+      {q:'金刚石和石墨物理性质差异很大的根本原因是（　）', type:'choice', opts:['组成元素不同','碳原子排列方式不同','颜色不同','密度不同'], a:'B', e:'两者都由碳元素组成（化学性质相似），但碳原子的排列方式（结构）不同，导致物理性质差异大。'},
+      {q:'下列物质由分子构成的是（　）', type:'choice', opts:['金刚石','石墨','C60','铁'], a:'C', e:'C₆₀ 是 60 个碳原子组成的分子；金刚石、石墨是碳原子直接构成的；铁由铁原子构成。'},
+      {q:'判断：金刚石和石墨是两种不同的元素。', type:'judge', a:'错', e:'它们都是碳元素组成的单质，只是碳原子排列方式不同，互为同素异形体。'}
+    ]
+  },
+  {
+    id:'u6t2', t:'二氧化碳的性质与用途', tag:'性质 → 用途的逻辑链',
+    scene:'汽水一开瓶"呲"地冒泡、灭火器一喷火就灭、干冰一撒天上就下雨——这些看似无关的现象，背后都是同一个物质：二氧化碳。',
+    und:[
+      {h:'CO₂ 的性质 → 用途（一条链）', d:'①<b>不燃烧、不支持燃烧、密度比空气大</b> → 用于<b>灭火</b>（CO₂ 沉在火源上方隔绝氧气）；②<b>能溶于水</b> → 制<b>汽水</b>；③<b>与水反应生成碳酸</b>（CO₂ + H₂O → H₂CO₃）→ 碳酸能使紫色石蕊变红；④<b>与石灰水反应</b>（CO₂ + Ca(OH)₂ → CaCO₃↓ + H₂O）→ 检验 CO₂；⑤<b>光合作用原料</b> → 温室"气肥"；⑥<b>固态（干冰）升华吸热</b> → 人工降雨、冷藏保鲜。'},
+      {h:'两个高频坑', d:'①CO₂ <b>无毒</b>，但浓度过高会使人<b>缺氧窒息</b>（不是"中毒"）；②"CO₂ 使紫色石蕊变红"是<b>错误的</b>——是 CO₂ 与水反应生成的<b>碳酸</b>使石蕊变红（要先湿润石蕊试纸）。'}
+    ],
+    dis:[{t:'性质与用途配对', rows:[
+      ['不燃烧、不支持燃烧、密度大', '灭火'],
+      ['能溶于水', '制汽水'],
+      ['与水反应生成碳酸', '使紫色石蕊变红'],
+      ['与石灰水反应变浑浊', '检验 CO₂'],
+      ['干冰升华吸热', '人工降雨、冷藏']
+    ]}],
+    mem:[{h:'一句话总结', d:'"<b>不燃不助比空气重，灭火气肥都靠它；石灰水一吹变浑浊，干冰升华去降雨。</b>"<br>记性质→用途，别孤立背用途。'}],
+    checks:[
+      {q:'判断：二氧化碳能使紫色石蕊试液变红，所以 CO₂ 显酸性。', type:'judge', a:'错', e:'是 CO₂ 与水反应生成的碳酸（H₂CO₃）使石蕊变红，不是 CO₂ 本身。检验 CO₂ 用澄清石灰水。'},
+      {q:'二氧化碳用于灭火，利用了它的性质是（　）', type:'choice', opts:['能溶于水','不燃烧、不支持燃烧且密度比空气大','有毒','能供给呼吸'], a:'B', e:'CO₂ 沉在下方隔绝氧气，且自身不燃烧也不支持燃烧。CO₂ 无毒。'},
+      {q:'检验一瓶无色气体是不是二氧化碳，应该（　）', type:'choice', opts:['闻气味','倒入紫色石蕊试液','通入澄清石灰水','用带火星的木条伸入'], a:'C', e:'CO₂ 能使澄清石灰水变浑浊，这是最常用的检验方法。木条复燃是验氧气，不是二氧化碳。'}
+    ]
+  },
+  {
+    id:'u6t3', t:'一氧化碳 vs 二氧化碳', tag:'易混 · 一个氧的差别',
+    scene:'煤气中毒和汽水冒泡——一个碳一个氧和两个碳氧，看起来"差不多"，一个要命、一个没毒。这就是化学的残酷和魅力：差一个原子，天壤之别。',
+    und:[
+      {h:'CO 的三个"脾气"', d:'①<b>可燃</b>：2CO + O₂ —点燃→ 2CO₂（蓝色火焰）；②<b>有毒</b>：与血红蛋白结合，使它无法运输氧气，人缺氧中毒（所以冬天取暖要注意通风）；③<b>还原性</b>：能把金属氧化物中的金属"抢回来"，如 CO + CuO —加热→ Cu + CO₂（工业炼铁原理之一）。'},
+      {h:'CO₂ 的"脾气"（回顾）', d:'不燃烧、不支持燃烧、密度比空气大（灭火）；能溶于水、与水生成碳酸；使石灰水变浑浊（检验）。'},
+      {h:'为什么 CO 有毒而 CO₂ 无毒', d:'结构不同 → 化学性质不同。CO 极易与血红蛋白结合（亲和力是氧气的 200 多倍），而 CO₂ 不参与这个过程。'}
+    ],
+    dis:[{t:'CO vs CO₂ 对比表（考试最爱）', rows:[
+      ['物理性质', 'CO：无色无味、难溶于水 / CO₂：无色无味、能溶于水'],
+      ['可燃性', 'CO 可燃（蓝色火焰）/ CO₂ 不燃烧、不支持燃烧'],
+      ['毒性', 'CO 有毒 / CO₂ 无毒（浓度高会窒息）'],
+      ['与石灰水', 'CO 不反应 / CO₂ 使澄清石灰水变浑浊'],
+      ['用途', 'CO：燃料、冶炼金属 / CO₂：灭火、制汽水、气肥']
+    ]}],
+    mem:[{h:'一句话总结', d:'"<b>CO：蓝火、还原、会放毒；CO₂：灭火、汽水、变浑浊。</b>"<br>一个氧之差，一个要命一个灭火——记"CO 缺一个氧，所以想抢氧（还原性），还会抢血红蛋白的氧"。'}],
+    checks:[
+      {q:'下列关于 CO 和 CO₂ 的说法正确的是（　）', type:'choice', opts:['都能使澄清石灰水变浑浊','都有毒','CO 可燃，CO₂ 不燃烧也不支持燃烧','都难溶于水'], a:'C', e:'CO 可燃、有毒、有还原性；CO₂ 不燃、无毒（但浓度高会窒息）、能使石灰水变浑浊、能溶于水。'},
+      {q:'一氧化碳中毒的原理是（　）', type:'choice', opts:['CO 有刺激性气味','CO 与血红蛋白结合，阻碍氧气运输','CO 使空气缺氧','CO 腐蚀呼吸道'], a:'B', e:'CO 与血红蛋白的结合能力远强于氧气，导致血液无法运输氧气，人缺氧。'},
+      {q:'判断：CO 和 CO₂ 都由碳元素和氧元素组成，所以化学性质完全相同。', type:'judge', a:'错', e:'分子构成不同（一个碳氧 vs 一个碳两氧），结构不同导致化学性质差异很大。'}
+    ]
+  },
+  {
+    id:'u6t4', t:'实验室制取二氧化碳', tag:'实验 · 选药品和装置',
+    scene:'灭火器里的 CO₂ 是工厂生产的，实验室里怎么"现做现用"？核心就两件事：选对药品、选对装置——而选择背后的逻辑，比答案更重要。',
+    und:[
+      {h:'药品：大理石（石灰石）+ 稀盐酸', d:'CaCO₃ + 2HCl → CaCl₂ + H₂O + CO₂↑。<br>为什么用稀盐酸<b>不用稀硫酸</b>：生成的 CaSO₄ <b>微溶于水</b>，会覆盖在大理石表面，阻止反应继续。<br>为什么<b>不用浓盐酸</b>：浓盐酸易挥发，HCl 气体混入 CO₂，气体不纯。<br>为什么<b>不用碳酸钠 Na₂CO₃</b>：反应太快，不易控制。'},
+      {h:'装置：固液常温型', d:'反应物是固体 + 液体、反应不需加热 → 用"固液常温"装置（锥形瓶 + 长颈漏斗 + 导管）。理解装置为什么长这样：长颈漏斗用于<b>添加液体</b>，下端要<b>伸入液面以下</b>（液封，防止气体从漏斗口跑掉）。'},
+      {h:'收集：向上排空气法', d:'CO₂ <b>能溶于水</b>（不能用排水法）且<b>密度比空气大</b> → 向上排空气法。<br><b>检验</b>：把气体通入澄清石灰水，变浑浊 → 是 CO₂。<br><b>验满</b>：把燃着的木条放在<b>瓶口</b>，熄灭 → 已集满（注意是瓶口不是瓶内！）。'}
+    ],
+    dis:[{t:'制 CO₂ 的药品选择逻辑', rows:[
+      ['稀盐酸', '√ 与 CaCO₃ 反应，生成可溶的 CaCl₂'],
+      ['稀硫酸', '× 生成微溶 CaSO₄，覆盖表面阻止反应'],
+      ['浓盐酸', '× 挥发 HCl，气体不纯'],
+      ['碳酸钠', '× 反应太快，难以控制']
+    ]}],
+    mem:[{h:'一句话总结', d:'"<b>大石化稀盐酸，固液常温装置简；石灰水检验，木条放瓶口验满。</b>"'}],
+    checks:[
+      {q:'实验室制取二氧化碳，不能选用稀硫酸的原因是（　）', type:'choice', opts:['稀硫酸没有酸性','生成的硫酸钙微溶于水，覆盖在大理石表面阻止反应','稀硫酸反应太剧烈','稀硫酸是混合物'], a:'B', e:'CaSO₄ 微溶，会包住大理石，反应停止。'},
+      {q:'检验集气瓶中的 CO₂ 是否收集满，正确方法是（　）', type:'choice', opts:['把燃着的木条伸入瓶内','把燃着的木条放在瓶口','倒入澄清石灰水','闻气味'], a:'B', e:'验满用燃着的木条放在瓶口，熄灭说明已满；伸入瓶内无法判断是否已满。'},
+      {q:'判断：二氧化碳能溶于水，所以不能用排水法收集。', type:'judge', a:'对', e:'CO₂ 能溶于水，用排水法会损失气体，所以用向上排空气法收集。'}
+    ]
+  }]
+},
+{
+  id:'u7', n:'七', t:'燃料及其利用', s:'会烧，也要会灭', e:'🔥',
+  topics:[
+  {
+    id:'u7t1', t:'燃烧与灭火', tag:'原理 · 生活即考点',
+    scene:'油锅着火为什么不能用水浇？森林大火为什么要砍出隔离带？只要想通"燃烧三要素"，这些生活题全是送分题。',
+    und:[
+      {h:'燃烧三要素（缺一不可）', d:'①<b>可燃物</b>；②<b>氧气（空气）</b>；③<b>温度达到着火点</b>。三个条件同时满足才燃烧。'},
+      {h:'灭火 = 破坏三要素之一', d:'①清除/隔离<b>可燃物</b>：森林大火砍隔离带、煤气泄漏关阀门；②<b>隔绝氧气</b>：油锅盖锅盖、酒精灯盖灯帽、CO₂ 灭火器；③<b>降温到着火点以下</b>：用水灭火（水蒸发吸热）。想灭火，就"拆掉"其中一个条件。'},
+      {h:'两个高频坑', d:'①<b>着火点是物质的固有属性，不能"降低着火点"灭火</b>——只能把温度降到着火点以下；②用水灭油锅火是<b>错误</b>的：油比水轻，水沉下去油浮上来继续烧，还可能带着火飞溅。'},
+      {h:'为什么"火越扇越旺"', d:'扇风提供了更多氧气（助燃），同时带走热量降低温度——但氧气的作用更大，所以更旺；而蜡烛火苗小，一吹热量散失大、温度降到着火点以下，就灭了。'}
+    ],
+    dis:[{t:'不同火情怎么灭（为什么这么灭）', rows:[
+      ['油锅着火', '盖锅盖——隔绝氧气'],
+      ['酒精灯着火', '用湿抹布盖灭——隔绝氧气'],
+      ['森林大火', '砍隔离带——清除可燃物'],
+      ['一般火灾', '水浇——降温到着火点以下'],
+      ['油锅着火用水浇', '错误！油浮在水上继续烧，还易飞溅']
+    ]}],
+    mem:[{h:'一句话总结', d:'"<b>可燃、助燃、够温度，三样齐了才燃烧；灭火就拆一个。</b>"<br>看到灭火题，先想：这题拆的是哪个条件？'}],
+    checks:[
+      {q:'油锅着火时，最佳的处理方法是（　）', type:'choice', opts:['用水浇灭','立即盖上锅盖','用嘴吹灭','把油倒掉'], a:'B', e:'盖上锅盖隔绝氧气，火焰熄灭。用水浇油锅会扩大火势（油浮在水面）。'},
+      {q:'森林火灾时砍出隔离带，利用的灭火原理是（　）', type:'choice', opts:['隔绝氧气','降温到着火点以下','清除可燃物','降低着火点'], a:'C', e:'隔离带让火源与未燃的树木隔开，相当于清除可燃物。着火点无法降低。'},
+      {q:'判断：用水灭火的原理是降低可燃物的着火点。', type:'judge', a:'错', e:'着火点是物质的固有属性，不会变。水灭火是蒸发吸热，把温度降到着火点以下。'}
+    ]
+  },
+  {
+    id:'u7t2', t:'化石燃料与新能源', tag:'常识 · 理解能源格局',
+    scene:'汽车加油、家里烧天然气做饭、工厂烧煤发电——这三样撑起了现代社会，但它们都有一个共同的命运：不可再生。',
+    und:[
+      {h:'三大化石燃料', d:'①<b>煤</b>（固体，被称为"工业的粮食"）：主要含碳，还含硫等杂质（燃烧产生 SO₂ 污染空气）；②<b>石油</b>（液体，"工业的血液"）：<b>分馏</b>是利用沸点不同把石油分成汽油、煤油、柴油等，是<b>物理变化</b>；③<b>天然气</b>（气体）：主要成分是<b>甲烷 CH₄</b>，燃烧方程式：CH₄ + 2O₂ —点燃→ CO₂ + 2H₂O。'},
+      {h:'为什么叫"化石燃料"', d:'它们是古代生物的遗骸经过亿万年演变形成的，<b>短期内不可再生</b>，用完就没了。'},
+      {h:'新能源：氢能最清洁', d:'氢能燃烧<b>只生成水</b>（2H₂ + O₂ —点燃→ 2H₂O），无污染、热值高，是最理想的清洁能源；缺点是制取和储存成本高。其他新能源：太阳能、风能、核能、地热能。'},
+      {h:'燃料充分燃烧的两个条件', d:'①足够的氧气（空气）；②与氧气充分接触（增大接触面积：煤块粉碎成煤粉、液化石油气喷雾）。'}
+    ],
+    dis:[{t:'化石燃料速记', rows:[
+      ['煤', '固体 · "工业的粮食" · 含碳和杂质硫'],
+      ['石油', '液体 · "工业的血液" · 分馏是物理变化'],
+      ['天然气', '气体 · 主要成分 CH₄'],
+      ['氢能', '燃烧只生成水 · 最清洁，但制储成本高']
+    ]}],
+    mem:[{h:'一句话总结', d:'"<b>煤粮油血天然气；氢能燃烧只生水。</b>"<br>记一个容易错的点：石油<b>分馏</b>是物理变化（分离），不是化学变化。'}],
+    checks:[
+      {q:'天然气的主要成分是（　）', type:'choice', opts:['氢气','一氧化碳','甲烷 CH₄','乙醇'], a:'C', e:'天然气主要成分是甲烷 CH₄，燃烧产物是 CO₂ 和水。'},
+      {q:'判断：石油的分馏属于化学变化。', type:'judge', a:'错', e:'分馏是利用沸点不同把石油分离成各种产品，没有生成新物质，是物理变化。'},
+      {q:'最理想的清洁能源是（　）', type:'choice', opts:['煤','石油','氢气','天然气'], a:'C', e:'氢气燃烧只生成水，无污染、热值高，是最理想的清洁能源。'}
+    ]
+  }]
+}
+];
+
+/* 1-20 号元素记忆卡（联想助记在理解之后：先懂"元素是什么"，再用谐音/画面记住符号） */
+const ELEMENTS = [
+  {n:1, symbol:'H', name:'氢', mass:1, hint:'“氢”谐音“轻”——最轻的气体，气球里充的就是它。'},
+  {n:2, symbol:'He', name:'氦', mass:4, hint:'“氦”谐音“嗨”——氦气球一吹就“嗨”上天（稀有气体，很稳定）。'},
+  {n:3, symbol:'Li', name:'锂', mass:7, hint:'手机、电脑里都有“锂”电池，锂是电池明星。'},
+  {n:4, symbol:'Be', name:'铍', mass:9, hint:'“铍”谐音“皮”——轻金属，像“皮”一样轻（密度很低）。'},
+  {n:5, symbol:'B', name:'硼', mass:11, hint:'“硼”谐音“朋”——硼砂能做玻璃、陶瓷，是材料界的“朋友”。'},
+  {n:6, symbol:'C', name:'碳', mass:12, hint:'烧烤的木“炭”就是碳——金刚石、石墨也都是它。'},
+  {n:7, symbol:'N', name:'氮', mass:14, hint:'“氮”谐音“蛋”——空气中 78% 的“大蛋”（氮气最多）。'},
+  {n:8, symbol:'O', name:'氧', mass:16, hint:'“氧”谐音“养”——呼吸靠“养”气，人一刻离不开。'},
+  {n:9, symbol:'F', name:'氟', mass:19, hint:'“氟”谐音“福”——牙膏里防蛀牙的小福星（氟化物）。'},
+  {n:10, symbol:'Ne', name:'氖', mass:20, hint:'“氖”谐音“奶”——霓虹灯（Neon）里的气，通电发红光。'},
+  {n:11, symbol:'Na', name:'钠', mass:23, hint:'“钠”→食盐是氯化钠 NaCl——天天都见“Na”。'},
+  {n:12, symbol:'Mg', name:'镁', mass:24, hint:'“镁”谐音“美”——镁条燃烧发出耀眼白光，最“美”丽的燃烧。'},
+  {n:13, symbol:'Al', name:'铝', mass:27, hint:'“铝”→旅行箱用铝做，又轻又牢，出门“旅”行带上它。'},
+  {n:14, symbol:'Si', name:'硅', mass:28, hint:'“硅”→硅谷、芯片——电脑的“芯”是硅做的。'},
+  {n:15, symbol:'P', name:'磷', mass:31, hint:'“磷”→火柴头里有磷，划火柴才能点着（红磷/白磷）。'},
+  {n:16, symbol:'S', name:'硫', mass:32, hint:'“硫”→硫磺温泉那股臭鸡蛋味，就是硫在“留”味道。'},
+  {n:17, symbol:'Cl', name:'氯', mass:35.5, hint:'“氯”谐音“绿”——氯气是黄绿色的，名字里带“绿”。'},
+  {n:18, symbol:'Ar', name:'氩', mass:40, hint:'“氩”谐音“哑”——稀有气体像“哑巴”一样安静，不跟别人反应。'},
+  {n:19, symbol:'K', name:'钾', mass:39, hint:'香蕉补“钾”——运动完吃香蕉“加”钾，肌肉不抽筋。'},
+  {n:20, symbol:'Ca', name:'钙', mass:40, hint:'“钙”→骨头和石灰石都靠钙“盖”起来，补钙长个子。'}
+];
+
+/* ============================================================
+   应用逻辑
+   ============================================================ */
+/* ---- 状态与存储 ---- */
+const LS_KEY = 'chemWorkbench_v1';
+const ALL_TOPICS = CURRICULUM.flatMap(u => u.topics);
+const TOPIC_MAP = Object.fromEntries(ALL_TOPICS.map(t => [t.id, t]));
+const REVIEW_DAYS = [2,4,7];
+
+function defaultState(){
+  return { version:1, created:Date.now(), updated:Date.now(), settings:{fontSize:16}, topics:{}, cards:{}, days:[] };
+}
+let state = null;
+try { state = JSON.parse(localStorage.getItem(LS_KEY)); } catch(e){ state = null; }
+if(!state || typeof state.topics !== 'object') state = defaultState();
+function save(){
+  state.updated = Date.now();
+  try { localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+  catch(e){ toast('⚠️ 进度保存失败：浏览器可能禁用了本地存储'); }
+}
+function topicState(id){
+  if(!state.topics[id]) state.topics[id] = { status:'new', studiedAt:null, masteredAt:null, best:0, attempts:0, reviews:{} };
+  return state.topics[id];
+}
+
+/* ---- 工具 ---- */
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function textOf(html){ const d=document.createElement('div'); d.innerHTML=html; return (d.textContent||'').trim(); }
+function dateStr(ts){ const d=new Date(ts||Date.now()); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function addDays(ts,n){ const d=new Date(ts); d.setDate(d.getDate()+n); return d.getTime(); }
+function touchDay(){ const arr = state.days || (state.days=[]); const ds=dateStr(); if(!arr.includes(ds)){ arr.push(ds); save(); } }
+function streakCount(){
+  const set = new Set(state.days||[]); let c=0; let d=new Date();
+  if(!set.has(dateStr(d.getTime()))) d = new Date(d.getTime()-86400000);
+  while(set.has(dateStr(d.getTime()))){ c++; d = new Date(d.getTime()-86400000); }
+  return c;
+}
+function masteredCount(){ return ALL_TOPICS.filter(t => (state.topics[t.id]||{}).status==='mastered').length; }
+function knownCards(){ return ELEMENTS.filter(e => state.cards[e.symbol] && state.cards[e.symbol].known).length; }
+function toast(msg){
+  const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(()=> t.classList.remove('show'), 2600);
+}
+function speak(text){
+  if(!('speechSynthesis' in window)){ toast('当前浏览器不支持朗读'); return; }
+  try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang='zh-CN'; u.rate=0.92; speechSynthesis.speak(u); }catch(e){}
+}
+
+/* ---- 复习调度 ---- */
+function reviewStages(topicId){
+  const t = state.topics[topicId];
+  if(!t || !t.masteredAt) return null;
+  return REVIEW_DAYS.map(d => {
+    const r = t.reviews[d] || (t.reviews[d] = {done:false, doneAt:null});
+    return { day:d, done:r.done, doneAt:r.doneAt, due: dateStr(addDays(t.masteredAt,d)), overdue: dateStr() >= dateStr(addDays(t.masteredAt,d)) };
+  });
+}
+function dueReviewCount(){
+  let n=0;
+  for(const t of ALL_TOPICS){
+    const rs = reviewStages(t.id);
+    if(!rs) continue;
+    for(const r of rs) if(!r.done && r.overdue) n++;
+  }
+  return n;
+}
+
+/* ---- 弹窗 ---- */
+function modal(html, onOk){
+  const box=document.getElementById('modalBox'); box.innerHTML=html;
+  document.getElementById('mask').classList.add('show');
+  const ok=box.querySelector('[data-ok]');
+  if(ok && onOk) ok.addEventListener('click', ()=>{ closeModal(); onOk(); });
+}
+function closeModal(){ document.getElementById('mask').classList.remove('show'); }
+
+/* ---- 头部 & 导航 ---- */
+function updateHeader(){
+  const total=ALL_TOPICS.length, m=masteredCount();
+  document.getElementById('hdrBar').style.width = (total? Math.round(m/total*100):0) + '%';
+  document.getElementById('hdrTxt').textContent = '已掌握 ' + m + '/' + total;
+  const due=dueReviewCount(), b=document.getElementById('revBadge');
+  if(due>0){ b.style.display='inline-flex'; b.textContent=due; } else { b.style.display='none'; }
+  document.documentElement.style.fontSize = (state.settings.fontSize||16) + 'px';
+  const h=location.hash||'#/', tab = h.startsWith('#/review')?'review' : h.startsWith('#/cards')?'cards' : h.startsWith('#/data')?'data' : 'home';
+  document.querySelectorAll('#tabs a').forEach(a=> a.classList.toggle('active', a.dataset.tab===tab));
+}
+
+/* ---- 状态徽章 ---- */
+function statusChip(id){
+  const s=topicState(id).status;
+  if(s==='mastered') return '<span class="chip chip-mastered">✓ 已掌握</span>';
+  if(s==='studying') return '<span class="chip chip-studying">学习中</span>';
+  return '<span class="chip chip-new">未开始</span>';
+}
+function statusDot(s){ return s==='mastered' ? 'var(--ok)' : s==='studying' ? 'var(--warn)' : '#c9c2b0'; }
+
+/* ============================================================
+   视图：首页
+   ============================================================ */
+function renderHome(){
+  const q = (state.ui && state.ui.search) || '';
+  let html = `
+  <div class="guide-banner">
+    <h2>🧪 先看懂，再记牢</h2>
+    <p>每个知识点都按「生活场景 → 理解 → 辨析 → 记忆 → 闯关」走。先知道"为什么"，再背口诀；掌握后系统在第 2、4、7 天提醒你主动回忆。</p>
+    <div class="steps"><span>🏠 场景</span><span>🧠 理解</span><span>⚖️ 辨析</span><span>💡 记忆</span><span>🏆 闯关</span></div>
+  </div>
+  <div class="search-box"><span class="mag">🔍</span><input id="searchInp" placeholder="搜索知识点：化合价、氧气、燃烧…" value="${esc(q)}"></div>`;
+  for(const u of CURRICULUM){
+    const list = u.topics.filter(t => !q || (t.t + t.tag + t.scene).includes(q));
+    const m = u.topics.filter(t => (state.topics[t.id]||{}).status==='mastered').length;
+    html += `<div class="card unit-card ${q?'open':''}">
+      <div class="unit-head" data-unit-toggle>
+        <div class="u-emoji">${u.e}</div>
+        <div class="u-info"><div class="u-title">第${u.n}单元 · ${u.t}</div><div class="u-sub">${u.s}</div></div>
+        <div class="u-prog">${m}/${u.topics.length}</div>
+        <div class="chev">▾</div>
+      </div>
+      <div class="unit-body">${
+        list.map(t => `
+        <div class="topic-row" data-goto="#/topic/${t.id}">
+          <span class="dot" style="background:${statusDot((state.topics[t.id]||{}).status)}"></span>
+          <div class="t-main"><div class="t-title">${t.t}</div><div class="t-tag">${t.tag}</div></div>
+          ${statusChip(t.id)}
+          <span class="chev">›</span>
+        </div>`).join('') || '<div class="empty-tip">没有匹配的知识点</div>'
+      }</div>
+    </div>`;
+  }
+  document.getElementById('view').innerHTML = html;
+  const inp=document.getElementById('searchInp');
+  if(inp) inp.addEventListener('input', ()=>{
+    state.ui = state.ui || {}; state.ui.search = inp.value.trim();
+    renderHome();
+    const ni=document.getElementById('searchInp');
+    if(ni){ ni.focus(); ni.setSelectionRange(ni.value.length, ni.value.length); }
+  });
+}
+
+/* ============================================================
+   视图：知识点详情（五步学习流）
+   ============================================================ */
+function stepCard(n, cls, title, body, open){
+  return `<div class="card step-card ${cls} ${open?'open':''}">
+    <div class="sc-head" data-step-toggle>
+      <div class="num">${n}</div><div class="st">${title}</div><div class="chev">▾</div>
+    </div>
+    <div class="sc-body">${body}</div>
+  </div>`;
+}
+function quizHtml(id){
+  const t=TOPIC_MAP[id];
+  return t.checks.map((c,i)=>`
+    <div class="q-card" id="q-${id}-${i}">
+      <div class="q-t"><span class="qn">Q${i+1}</span>${c.q}</div>
+      ${ c.type==='choice'
+        ? c.opts.map((o,oi)=>`<div class="opt" data-opt="${i}" data-val="${String.fromCharCode(65+oi)}"><span class="o-key">${String.fromCharCode(65+oi)}</span><span>${o}</span></div>`).join('')
+        : c.type==='judge'
+          ? `<div class="row"><div class="opt" style="flex:1" data-opt="${i}" data-val="对">✔ 对</div><div class="opt" style="flex:1" data-opt="${i}" data-val="错">✘ 错</div></div>`
+          : `<input class="q-fill" data-fill="${i}" placeholder="输入答案" autocomplete="off">` }
+      <div class="q-explain" id="qe-${id}-${i}"></div>
+    </div>`).join('') +
+  `<div id="quizResult-${id}"></div>
+  <div class="row" style="flex-wrap:wrap;gap:8px">
+    <button class="btn btn-primary" data-submit="${id}">✅ 提交答案</button>
+    <button class="btn btn-ghost" data-retry="${id}">🔄 重做</button>
+    <button class="btn btn-ghost" data-goto="#/">📚 返回清单</button>
+  </div>`;
+}
+function renderTopic(hash){
+  const m = hash.match(/^#\/topic\/(\w+)(?:\?review=(\d))?/);
+  if(!m || !TOPIC_MAP[m[1]]){ renderHome(); return; }
+  const id=m[1], reviewStage=m[2]?parseInt(m[2]):null, t=TOPIC_MAP[id];
+  const u=CURRICULUM.find(x=>x.topics.some(y=>y.id===id));
+  const st=topicState(id);
+  if(st.status==='new'){ st.status='studying'; st.studiedAt=Date.now(); save(); }
+  touchDay();
+  const html = `
+  <div class="crumb"><a href="#/">← 学习</a><span>›</span><span>第${u.n}单元 · ${u.t}</span></div>
+  <div class="topic-hero">
+    <div class="meta" id="heroMeta">${statusChip(id)}${reviewStage?'<span class="chip chip-review">🔁 第 '+reviewStage+' 天复习</span>':''}<span class="chip chip-new">${t.tag}</span></div>
+    <h1>${t.t}</h1>
+  </div>
+  ${reviewStage ? `<div class="review-banner">🔁 <b>回忆模式（第 ${reviewStage} 天）</b>：先凭记忆做闯关题，再展开下面的内容对照。全部答完才算完成本次复习。</div>` : ''}
+  ${stepCard('01','step-1','生活场景 · 先看"它就在身边"', `<div class="scene-box"><span class="lb">🏠 生活场景</span>${t.scene}</div>`, !reviewStage)}
+  ${stepCard('02','step-2','理解 · 为什么是这样', t.und.map((x,i)=>`<div class="und-item"><div class="idx">${i+1}</div><div><div class="u-t">${x.h}</div><div class="u-d">${x.d}</div></div></div>`).join(''), !reviewStage)}
+  ${stepCard('03','step-3','辨析 · 别踩这些坑', t.dis? t.dis.map(d=>`<div class="dis-title">⚖️ ${d.t}</div><table class="dis-table">${d.rows.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</table>`).join('') : '<div class="muted">本知识点没有特别需要辨析的坑</div>', !reviewStage)}
+  ${stepCard('04','step-4','记忆 · 理解之后才上口诀', t.mem.map(x=>`<div class="mem-card"><div class="m-h">💡 ${x.h}<button class="spk" data-speak="${esc(textOf(x.d))}">🔊 朗读</button></div><div class="m-d">${x.d}</div></div>`).join(''), !reviewStage)}
+  ${stepCard('05','step-5','闯关 · 检验自己', quizHtml(id), true)}
+  `;
+  document.getElementById('view').innerHTML = html;
+  updateHeader();
+}
+
+/* ---- 判卷 ---- */
+function checkAnswer(c, given){
+  if(c.type==='fill'){ const acc=[c.a].concat(c.accept||[]).map(x=>String(x).toLowerCase().replace(/\s+/g,'')); return acc.includes(String(given).toLowerCase().replace(/\s+/g,'')); }
+  return String(given) === String(c.a);
+}
+function markOptions(card, c){
+  card.querySelectorAll('[data-opt]').forEach(o=>{
+    if(o.dataset.val===c.a) o.classList.add('correct');
+    else if(o.classList.contains('sel')) o.classList.add('wrong');
+    o.classList.add('locked');
+  });
+}
+function gradeTopic(topicId){
+  const hm = location.hash.match(/review=(\d)/);
+  const reviewStage = hm ? parseInt(hm[1]) : null;
+  const t = TOPIC_MAP[topicId], st = topicState(topicId);
+  let score=0, unanswered=false;
+  t.checks.forEach((c,i)=>{
+    const card=document.getElementById('q-'+topicId+'-'+i);
+    if(!card) return;
+    const expl=document.getElementById('qe-'+topicId+'-'+i);
+    let given='';
+    if(c.type==='choice'||c.type==='judge'){ const sel=card.querySelector('[data-opt].sel'); given = sel? sel.dataset.val : ''; }
+    else { const inp=card.querySelector('[data-fill]'); given = inp? inp.value.trim() : ''; }
+    if(!given){ unanswered=true; expl.innerHTML='<b class="no">⚠ 未作答</b>，请先选择/填写答案。'; expl.classList.add('show'); return; }
+    if(checkAnswer(c, given)){ score++; expl.innerHTML='<b class="ok">✓ 答对了！</b> '+c.e; expl.classList.add('show'); }
+    else { expl.innerHTML='<b class="no">✗ 答错了，正确答案：'+c.a+'。</b> '+c.e; expl.classList.add('show'); markOptions(card, c); }
+  });
+  if(unanswered){ toast('还有题目没作答哦'); return; }
+  const ratio=score/t.checks.length;
+  st.attempts=(st.attempts||0)+1; st.best=Math.max(st.best||0, ratio);
+  const box=document.getElementById('quizResult-'+topicId);
+  let msg='';
+  if(reviewStage){
+    if(ratio>=0.5){
+      st.reviews[reviewStage] = {done:true, doneAt:Date.now()};
+      msg=`<div class="quiz-result pass">✅ 第 ${reviewStage} 天复习完成！</div>
+      <div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn btn-primary" data-goto="#/review">返回复习中心</button></div>`;
+      toast('第 '+reviewStage+' 天复习完成 🎉');
+    } else {
+      msg=`<div class="quiz-result fail">⚠️ 正确率 ${Math.round(ratio*100)}%，不足一半。<br>本次复习保留，建议先展开上面的内容再看一遍，然后「重做」。</div>`;
+      toast('正确率偏低，复习顺延');
+    }
+  } else {
+    if(!st.masteredAt && ratio>=0.8){
+      st.status='mastered'; st.masteredAt=Date.now();
+      st.reviews={2:{done:false,doneAt:null},4:{done:false,doneAt:null},7:{done:false,doneAt:null}};
+      msg=`<div class="quiz-result pass">🎉 恭喜掌握「${t.t}」！<br>第 2、4、7 天系统会提醒你回来复习。</div>`;
+      toast('🎉 已掌握！');
+    } else if(st.masteredAt){
+      msg=`<div class="quiz-result pass">保持得不错，本次正确率 ${Math.round(ratio*100)}%。</div>`;
+    } else {
+      msg=`<div class="quiz-result fail">正确率 ${Math.round(ratio*100)}% ，还差一点点。<br>看看每题的解析，再「重做」一次。</div>`;
+    }
+  }
+  if(box) box.innerHTML = msg;
+  save();
+  const meta=document.getElementById('heroMeta');
+  if(meta) meta.innerHTML = statusChip(topicId) + (reviewStage?'<span class="chip chip-review">🔁 第 '+reviewStage+' 天复习</span>':'') + '<span class="chip chip-new">'+t.tag+'</span>';
+  updateHeader();
+}
+
+/* ============================================================
+   视图：复习中心
+   ============================================================ */
+function renderReview(){
+  const due=[], upcoming=[], done=[];
+  for(const t of ALL_TOPICS){
+    const st=state.topics[t.id];
+    if(!st || !st.masteredAt) continue;
+    const rs=reviewStages(t.id);
+    const dueStages=rs.filter(r=>!r.done && r.overdue);
+    if(dueStages.length) due.push({t, rs, first:dueStages[0]});
+    else { const nd=rs.find(r=>!r.done); if(nd) upcoming.push({t, nd}); else done.push(t); }
+  }
+  let html=`
+  <div class="review-hero">
+    <h2>🔁 主动回忆复习</h2>
+    <p>掌握后的第 2、4、7 天回来：先凭记忆答题，再对照答案。正确率不足一半，复习自动顺延。</p>
+  </div>
+  <div class="section-title"><span class="bar"></span>今天要复习（${due.length}）</div>`;
+  if(!due.length) html+=`<div class="card"><div class="empty-emoji">🎉</div><div class="empty-tip">今天没有到期的复习任务。<br>学新知识并闯关通过后，这里会自动安排第 2/4/7 天复习。</div></div>`;
+  for(const d of due){
+    const dots=d.rs.map(r=>`<span class="r-dot ${r.done?'done':(r.overdue?'due':'wait')}">${r.day}</span>`).join('');
+    html+=`<div class="r-item">
+      <div class="r-main"><div class="r-title">${d.t.t}</div><div class="r-sub">第 ${d.first.day} 天复习 · ${d.first.due} 到期</div><div class="r-days" style="margin-top:6px">${dots}</div></div>
+      <button class="btn btn-accent btn-sm" data-goto="#/topic/${d.t.id}?review=${d.first.day}">开始回忆</button>
+    </div>`;
+  }
+  html+=`<div class="section-title"><span class="bar"></span>即将到来（${upcoming.length}）</div>`;
+  if(!upcoming.length) html+='<div class="card"><div class="empty-tip">暂无</div></div>';
+  for(const u of upcoming){
+    html+=`<div class="r-item">
+      <div class="r-main"><div class="r-title">${u.t.t}</div><div class="r-sub">第 ${u.nd.day} 天复习 · ${u.nd.due} 到期</div></div>
+      <button class="btn btn-ghost btn-sm" data-goto="#/topic/${u.t.id}?review=${u.nd.day}">提前复习</button>
+    </div>`;
+  }
+  if(done.length){
+    html+=`<div class="section-title"><span class="bar"></span>复习全部完成（${done.length}）</div>`;
+    html+=done.map(t=>`<div class="r-item"><div class="r-main"><div class="r-title">${t.t}</div><div class="r-sub">✓ 第 2/4/7 天复习都已完成</div></div></div>`).join('');
+  }
+  document.getElementById('view').innerHTML=html;
+  updateHeader();
+}
+
+/* ============================================================
+   视图：元素记忆卡
+   ============================================================ */
+let cardMode='name2symbol', cardIdx=0, cardFlipped=false;
+function renderCards(){
+  const e=ELEMENTS[cardIdx];
+  const known=knownCards(), total=ELEMENTS.length;
+  const front = cardMode==='name2symbol'
+    ? `<div class="sym">${e.name}</div><div class="mode-tip">对应的元素符号是？点卡片翻面</div>`
+    : `<div class="sym">${e.symbol}</div><div class="mode-tip">这是什么元素？点卡片翻面</div>`;
+  const back = `<div class="b-name">${e.symbol} · ${e.name}</div>
+    <div class="b-sub">原子序数 ${e.n} · 相对原子质量约 ${e.mass}</div>
+    <div class="b-hint">🧠 ${e.hint}</div>
+    <button class="spk" data-speak="${esc(e.hint)}" style="margin-top:12px">🔊 听助记</button>`;
+  let html=`
+  <div class="section-title"><span class="bar"></span>1-20 号元素记忆卡</div>
+  <div class="card">
+    <div class="card-prog"><span style="font-size:13px;font-weight:700">已认 ${known}/${total}</span><div class="bar"><i style="width:${Math.round(known/total*100)}%"></i></div></div>
+    <div class="row" style="gap:6px">
+      <button class="btn btn-soft btn-sm" data-cardmode="${cardMode==='name2symbol'?'symbol2name':'name2symbol'}">🔄 ${cardMode==='name2symbol'?'改为：看符号想名字':'改为：看名字想符号'}</button>
+    </div>
+    <div class="flip-scene">
+      <div class="flip-card ${cardFlipped?'flipped':''}" id="flipCard" data-flip>
+        <div class="flip-face flip-front">${front}</div>
+        <div class="flip-face flip-back">${back}</div>
+      </div>
+    </div>
+    <div class="row spread" style="margin-bottom:10px">
+      <button class="btn btn-ghost btn-sm" data-cardnav="prev">‹ 上一张</button>
+      <span class="muted" style="font-size:13px">${cardIdx+1} / ${total}</span>
+      <button class="btn btn-ghost btn-sm" data-cardnav="next">下一张 ›</button>
+    </div>
+    <div class="row" style="gap:10px">
+      <button class="btn btn-soft" style="flex:1" data-known>✔ 认识了</button>
+      <button class="btn btn-ghost" style="flex:1" data-unknown>还没记住</button>
+    </div>
+  </div>
+  <div class="section-title"><span class="bar"></span>全部元素（点击跳转）</div>
+  <div class="grid-cards">${
+    ELEMENTS.map((x,i)=>`<div class="mini-card ${state.cards[x.symbol]&&state.cards[x.symbol].known?'done':''}" data-cardgoto="${i}">
+      <div class="m-sym">${x.symbol}</div><div class="m-name">${x.name}${x.n}</div>
+    </div>`).join('')
+  }</div>`;
+  document.getElementById('view').innerHTML=html;
+  updateHeader();
+}
+function cardMark(known){
+  const e=ELEMENTS[cardIdx];
+  state.cards[e.symbol]={known:known};
+  save();
+  if(cardIdx<ELEMENTS.length-1){ cardIdx++; cardFlipped=false; renderCards(); }
+  else { renderCards(); toast('全部过完一轮！再看看有没有标黄的'); }
+}
+
+/* ============================================================
+   视图：我的数据
+   ============================================================ */
+function exportState(){
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download='化学记忆进度_'+dateStr()+'.json';
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 600);
+  toast('已导出进度文件 📤');
+}
+function importFile(file){
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const data=JSON.parse(r.result);
+      if(!data || typeof data!=='object' || typeof data.topics!=='object') throw new Error('bad');
+      modal(`<h3>导入进度？</h3><p>导入后会<b>覆盖当前全部进度</b>。如果当前有进度，建议先导出备份。</p><div class="row"><button class="btn btn-ghost" data-cancel>取消</button><button class="btn btn-primary" data-ok>确认导入</button></div>`, ()=>{
+        state=data; save(); toast('导入成功 ✅'); route(); updateHeader();
+      });
+    }catch(e){ toast('文件格式不对，请选择本工具导出的 JSON 文件'); }
+  };
+  r.readAsText(file);
+}
+function confirmReset(kind){
+  if(kind==='progress'){
+    modal(`<h3>清空学习进度？</h3><p>所有知识点的学习记录、复习安排都会被删除，<b>不可恢复</b>。建议先导出备份。</p><div class="row"><button class="btn btn-ghost" data-cancel>取消</button><button class="btn btn-danger" data-ok>确认清空</button></div>`, ()=>{
+      state.topics={}; state.days=[]; save(); toast('已清空，随时可以从 0 开始 🧹'); route(); updateHeader();
+    });
+  } else {
+    modal(`<h3>恢复出厂？</h3><p>删除全部数据（学习进度、元素卡记录），回到第一次打开的状态。字号设置会保留。</p><div class="row"><button class="btn btn-ghost" data-cancel>取消</button><button class="btn btn-danger" data-ok>确认重置</button></div>`, ()=>{
+      const fz=state.settings.fontSize;
+      state=defaultState(); state.settings.fontSize=fz; save();
+      toast('已恢复出厂 ♻️'); route(); updateHeader();
+    });
+  }
+}
+function renderData(){
+  const m=masteredCount(), total=ALL_TOPICS.length;
+  let doneRev=0, schedRev=0;
+  for(const t of ALL_TOPICS){ const rs=reviewStages(t.id); if(rs){ rs.forEach(r=>{ schedRev++; if(r.done) doneRev++; }); } }
+  const html=`
+  <div class="section-title"><span class="bar"></span>我的数据</div>
+  <div class="stat-grid">
+    <div class="stat"><div class="v">${m}/${total}</div><div class="l">已掌握知识点</div></div>
+    <div class="stat"><div class="v">${dueReviewCount()}</div><div class="l">今天待复习</div></div>
+    <div class="stat"><div class="v">${streakCount()}</div><div class="l">连续学习天数</div></div>
+    <div class="stat"><div class="v">${knownCards()}/${ELEMENTS.length}</div><div class="l">元素卡已认</div></div>
+  </div>
+  <div class="section-title"><span class="bar"></span>进度数据（随时从 0 开始 · 换设备不丢）</div>
+  <div class="card">
+    <div class="row" style="flex-wrap:wrap;gap:8px">
+      <button class="btn btn-soft" data-export>📤 导出进度</button>
+      <button class="btn btn-ghost" data-import>📥 导入进度</button>
+      <input type="file" id="importFile" accept=".json,application/json" style="display:none">
+    </div>
+    <p class="muted" style="font-size:12.5px;margin:10px 0 0">数据保存在当前浏览器里。换手机/电脑：先「导出进度」得到 JSON 文件 → 新设备打开本页面 → 「导入进度」。清空数据前建议先导出备份。</p>
+  </div>
+  <div class="card danger-zone">
+    <div class="dz-t">⚠️ 危险操作区</div>
+    <p class="muted" style="font-size:13px;margin:8px 0 12px">「清空学习进度」只删学习记录（保留字号设置）；「恢复出厂」删除全部数据。</p>
+    <div class="row" style="flex-wrap:wrap;gap:8px">
+      <button class="btn btn-danger" data-reset>🧹 清空学习进度</button>
+      <button class="btn btn-danger" data-factory>♻️ 恢复出厂</button>
+    </div>
+  </div>
+  <div class="section-title"><span class="bar"></span>使用说明</div>
+  <div class="card">
+    <details class="acc" open><summary>📖 怎么用这个工作台</summary>
+      <p style="font-size:13.5px;color:#4b4e55;margin:0 0 8px">${GUIDE.rhythm}</p>
+      <ol style="margin:0;padding-left:20px;font-size:13.5px;color:#4b4e55">${GUIDE.points.map(p=>`<li style="margin-bottom:8px"><b>${p[0]}</b>：${p[1]}</li>`).join('')}</ol>
+    </details>
+    <details class="acc"><summary>🧠 为什么是"先理解再记忆"</summary>
+      <p style="font-size:13.5px;color:#4b4e55;margin:0">初三化学是理科，不是文科。死记硬背"现象、口诀"，题目稍微一变就懵。这个工作台用<b>生活场景</b>让你觉得化学就在身边，用<b>微观视角</b>（分子原子）解释"为什么"，用<b>辨析</b>避开最容易踩的坑，最后才用口诀加速记忆——理解在前，记忆在后，间隔复习兜底。</p>
+    </details>
+    <details class="acc"><summary>🗓️ 9 月开学前怎么用</summary>
+      <p style="font-size:13.5px;color:#4b4e55;margin:0">每周学 2～3 个知识点，按单元顺序来。重点先学<b>单元一（变化与性质）</b>和<b>单元三（分子原子元素）</b>——它们是理解整本书的钥匙，开学后你会发现老师讲的全是"熟悉的味道"。元素卡每天 5 分钟，先把 1-20 号认熟。</p>
+    </details>
+    <details class="acc"><summary>🔒 数据在哪，安全吗</summary>
+      <p style="font-size:13.5px;color:#4b4e55;margin:0">数据只存在你打开这个文件的浏览器本地（localStorage），不上传任何服务器。介意的话可以定期「导出进度」备份。隐私零风险。</p>
+    </details>
+  </div>`;
+  document.getElementById('view').innerHTML=html;
+  document.getElementById('importFile').addEventListener('change', e=>{ if(e.target.files[0]) importFile(e.target.files[0]); e.target.value=''; });
+  updateHeader();
+}
+
+/* ============================================================
+   路由与事件
+   ============================================================ */
+function route(){
+  const h=location.hash || '#/';
+  if(h.startsWith('#/topic/')) renderTopic(h);
+  else if(h.startsWith('#/review')) renderReview();
+  else if(h.startsWith('#/cards')) renderCards();
+  else if(h.startsWith('#/data')) renderData();
+  else renderHome();
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange', route);
+
+document.addEventListener('click', e=>{
+  const g=e.target.closest('[data-goto]'); if(g){ location.hash=g.dataset.goto; return; }
+  const sp=e.target.closest('[data-speak]'); if(sp){ speak(sp.dataset.speak); return; }
+  const fl=e.target.closest('[data-flip]'); if(fl){ fl.closest('.flip-card').classList.toggle('flipped'); return; }
+  const stt=e.target.closest('[data-step-toggle]'); if(stt){ stt.closest('.step-card').classList.toggle('open'); return; }
+  const ut=e.target.closest('[data-unit-toggle]'); if(ut){ ut.closest('.unit-card').classList.toggle('open'); return; }
+  const opt=e.target.closest('[data-opt]'); if(opt){ const card=opt.closest('.q-card'); if(!card.classList.contains('locked')){ card.querySelectorAll('[data-opt]').forEach(o=>o.classList.remove('sel')); opt.classList.add('sel'); } return; }
+  const sub=e.target.closest('[data-submit]'); if(sub){ gradeTopic(sub.dataset.submit); return; }
+  const ret=e.target.closest('[data-retry]'); if(ret){ route(); return; }
+  const mode=e.target.closest('[data-cardmode]'); if(mode){ cardMode=mode.dataset.cardmode; cardFlipped=false; renderCards(); return; }
+  const nav=e.target.closest('[data-cardnav]'); if(nav){ cardIdx=(cardIdx+(nav.dataset.cardnav==='prev'?-1:1)+ELEMENTS.length)%ELEMENTS.length; cardFlipped=false; renderCards(); return; }
+  const cg=e.target.closest('[data-cardgoto]'); if(cg){ cardIdx=parseInt(cg.dataset.cardgoto); cardFlipped=false; renderCards(); return; }
+  const kn=e.target.closest('[data-known]'); if(kn){ cardMark(true); return; }
+  const unk=e.target.closest('[data-unknown]'); if(unk){ cardMark(false); return; }
+  const ex=e.target.closest('[data-export]'); if(ex){ exportState(); return; }
+  const im=e.target.closest('[data-import]'); if(im){ document.getElementById('importFile').click(); return; }
+  const rs=e.target.closest('[data-reset]'); if(rs){ confirmReset('progress'); return; }
+  const fc=e.target.closest('[data-factory]'); if(fc){ confirmReset('factory'); return; }
+});
+document.getElementById('mask').addEventListener('click', e=>{ if(e.target.id==='mask') closeModal(); });
+document.getElementById('fontMinus').addEventListener('click', ()=>{ state.settings.fontSize=Math.max(13,(state.settings.fontSize||16)-1); save(); updateHeader(); });
+document.getElementById('fontPlus').addEventListener('click', ()=>{ state.settings.fontSize=Math.min(22,(state.settings.fontSize||16)+1); save(); updateHeader(); });
+
+/* ---- 启动 ---- */
+if(!location.hash) location.hash='#/';
+updateHeader();
+route();
+</script>
+</body>
+</html>
