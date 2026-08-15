@@ -84,3 +84,10 @@
 - 源码仓库：https://github.com/qingzhengwang68/chemistry-memory-workbench（公开，`index.html` 为 Pages 入口，与 `初三化学记忆工作台.html` 内容一致）
 - 更新发版：改 `初三化学记忆工作台.html` 后同步到 `index.html` → `git push origin main`，GitHub Pages 自动重新构建（约 1-2 分钟生效）。最新版已含多教材版本切换（人教版九上/九下）。
 - 备注：曾发布飞书妙搭版（app_17bva1080y3），因租户策略限制对外共享，改用 GitHub Pages 作为正式分享入口。
+
+
+## 九、姊妹工具：初二物理记忆工作台
+
+同款体系的物理版（人教版/苏科版八上多版本切换）已单独上线：
+- 线上：https://qingzhengwang68.github.io/physics-memory-workbench/
+- 本地源文件：`初二物理记忆工作台.html`（本目录），发布仓：`/Users/mac/Documents/ChatGPT/物理工具发布/`

@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>初二物理 · 理解式记忆工作台</title>
+<style>
+:root{
+  --bg:#f6f4ee; --card:#fffdf9; --ink:#26282c; --muted:#8a8f98; --line:#e9e3d6;
+  --brand:#0f766e; --brand2:#115e59; --brand-soft:#e7f4f1;
+  --accent:#ea6a2e; --accent-soft:#fdeee3;
+  --ok:#15803d; --ok-soft:#e8f6ec;
+  --warn:#b45309; --warn-soft:#fbf0dc;
+  --danger:#b91c1c; --danger-soft:#fdeaea;
+  --radius:16px;
+  --shadow:0 1px 2px rgba(38,40,44,.05),0 10px 28px -14px rgba(38,40,44,.16);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-size:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.75;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select{font-family:inherit}
+a{color:var(--brand);text-decoration:none}
+.wrap{max-width:780px;margin:0 auto;padding:14px 16px 110px}
+@media(min-width:760px){.wrap{padding-bottom:40px}}
+
+/* ===== header ===== */
+header.top{position:sticky;top:0;z-index:30;background:rgba(246,244,238,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.head-inner{max-width:780px;margin:0 auto;padding:12px 16px 10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.logo{font-size:20px;font-weight:800;letter-spacing:.5px;color:var(--brand2)}
+.logo .lab{font-size:11px;font-weight:600;color:var(--brand);background:var(--brand-soft);padding:2px 8px;border-radius:99px;margin-left:6px;vertical-align:2px}
+.head-progress{flex:1;min-width:140px}
+.head-progress .bar{height:8px;background:#e6e0d2;border-radius:99px;overflow:hidden}
+.head-progress .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),#14b8a6);border-radius:99px;transition:width .5s}
+.head-progress .txt{font-size:11.5px;color:var(--muted);margin-top:3px;display:flex;justify-content:space-between}
+.head-tools{display:flex;align-items:center;gap:6px}
+.icon-btn{width:34px;height:34px;border-radius:10px;background:var(--card);border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-size:15px;color:var(--ink);transition:.15s}
+.icon-btn:active{transform:scale(.94)}
+
+/* ===== nav ===== */
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;background:rgba(255,253,249,.97);border-top:1px solid var(--line);backdrop-filter:blur(10px)}
+nav.tabs a{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 0 10px;font-size:11px;color:var(--muted);transition:.15s}
+nav.tabs a .ic{font-size:18px;line-height:1}
+nav.tabs a.active{color:var(--brand);font-weight:700}
+nav.tabs a .badge{background:var(--accent);color:#fff;font-size:10px;min-width:16px;height:16px;border-radius:99px;display:inline-flex;align-items:center;justify-content:center;margin-left:2px}
+@media(min-width:760px){nav.tabs{position:static;border-top:none;max-width:780px;margin:0 auto;padding:0 16px;gap:8px;background:none;backdrop-filter:none}nav.tabs a{flex-direction:row;gap:6px;padding:8px 16px;border-radius:12px}nav.tabs a.active{background:var(--brand-soft)}}
+
+/* ===== generic ===== */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:14px}
+.muted{color:var(--muted)}
+.row{display:flex;align-items:center;gap:10px}
+.spread{justify-content:space-between}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 18px;border-radius:12px;font-size:15px;font-weight:600;transition:.15s;min-height:44px}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--brand);color:#fff}
+.btn-soft{background:var(--brand-soft);color:var(--brand2)}
+.btn-accent{background:var(--accent);color:#fff}
+.btn-ghost{background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.btn-danger{background:var(--danger-soft);color:var(--danger)}
+.btn-sm{padding:6px 12px;min-height:34px;font-size:13px;border-radius:9px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:99px}
+.chip-new{background:#f0ede4;color:var(--muted)}
+.chip-studying{background:var(--warn-soft);color:var(--warn)}
+.chip-mastered{background:var(--ok-soft);color:var(--ok)}
+.chip-review{background:var(--accent-soft);color:var(--accent)}
+
+/* ===== home ===== */
+.guide-banner{background:linear-gradient(135deg,#0f766e,#115e59);color:#fff;border-radius:var(--radius);padding:18px;margin-bottom:16px;box-shadow:var(--shadow)}
+.guide-banner h2{margin:0 0 6px;font-size:17px}
+.guide-banner p{margin:0;font-size:13.5px;opacity:.92;line-height:1.7}
+.guide-banner .steps{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.guide-banner .steps span{background:rgba(255,255,255,.16);border-radius:99px;padding:4px 10px;font-size:12px}
+.search-box{position:relative;margin-bottom:14px}
+.search-box input{width:100%;padding:12px 14px 12px 40px;border:1px solid var(--line);border-radius:14px;background:var(--card);font-size:15px;outline:none;box-shadow:var(--shadow)}
+.search-box input:focus{border-color:var(--brand)}
+.search-box .mag{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:16px;opacity:.6}
+.unit-card{margin-bottom:14px;overflow:hidden}
+.unit-head{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;user-select:none}
+.unit-head .u-emoji{font-size:24px;width:44px;height:44px;border-radius:12px;background:var(--brand-soft);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.unit-head .u-info{flex:1;min-width:0}
+.unit-head .u-title{font-weight:800;font-size:15.5px}
+.unit-head .u-sub{font-size:12px;color:var(--muted)}
+.unit-head .u-prog{font-size:12px;color:var(--brand);font-weight:700;white-space:nowrap}
+.unit-head .chev{color:var(--muted);font-size:13px;transition:transform .2s}
+.unit-card.open .chev{transform:rotate(180deg)}
+.unit-body{display:none;padding:0 16px 14px;border-top:1px dashed var(--line)}
+.unit-card.open .unit-body{display:block}
+.topic-row{display:flex;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px solid #f1ece0;cursor:pointer;transition:.15s}
+.topic-row:last-child{border-bottom:none}
+.topic-row:active{background:#faf7ef;border-radius:10px}
+.topic-row .dot{width:9px;height:9px;border-radius:99px;flex-shrink:0}
+.topic-row .t-main{flex:1;min-width:0}
+.topic-row .t-title{font-size:14.5px;font-weight:600;line-height:1.4}
+.topic-row .t-tag{font-size:11px;color:var(--muted)}
+.topic-row .chev{color:#c9c2b0;font-size:13px}
+.empty-tip{text-align:center;color:var(--muted);padding:30px 0;font-size:14px}
+
+/* ===== topic page ===== */
+.crumb{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:13px;color:var(--muted)}
+.crumb b{color:var(--ink)}
+.topic-hero{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px;box-shadow:var(--shadow)}
+.topic-hero h1{margin:0 0 6px;font-size:20px;line-height:1.4}
+.topic-hero .meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.step-card{margin-bottom:14px}
+.step-card .sc-head{display:flex;align-items:center;gap:10px;padding:13px 16px;cursor:pointer;user-select:none}
+.step-card .sc-head .num{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff;flex-shrink:0}
+.step-card .sc-head .st{font-weight:800;font-size:15px}
+.step-card .sc-head .chev{margin-left:auto;color:var(--muted);font-size:12px;transition:transform .2s}
+.step-card .sc-body{display:none;padding:2px 16px 16px;border-top:1px dashed var(--line)}
+.step-card.open .chev{transform:rotate(180deg)}
+.step-card.open .sc-body{display:block}
+.step-1 .num{background:#0f766e}
+.step-2 .num{background:#4f46e5}
+.step-3 .num{background:#b45309}
+.step-4 .num{background:#ea6a2e}
+.step-5 .num{background:#c026d3}
+.scene-box{background:var(--brand-soft);border-radius:12px;padding:13px 15px;font-size:14.5px;color:#0f3d38;line-height:1.8}
+.scene-box .lb{font-size:11.5px;font-weight:800;letter-spacing:1px;color:var(--brand);display:block;margin-bottom:4px}
+.und-item{display:flex;gap:10px;margin-bottom:10px}
+.und-item:last-child{margin-bottom:0}
+.und-item .idx{width:22px;height:22px;border-radius:7px;background:var(--brand-soft);color:var(--brand2);font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:3px}
+.und-item .u-t{font-weight:700;font-size:14.5px}
+.und-item .u-d{font-size:14px;color:#44474d}
+.und-item .u-d b{color:var(--brand2)}
+.dis-table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+.dis-table th,.dis-table td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.dis-table th{background:#f4f0e6;font-weight:700;white-space:nowrap}
+.dis-table td b{color:var(--brand2)}
+.dis-title{font-weight:800;font-size:14px;margin:14px 0 4px;display:flex;align-items:center;gap:6px}
+.mem-card{background:var(--accent-soft);border:1px solid #f7d9c4;border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.mem-card .m-h{font-weight:800;font-size:14px;color:var(--accent);display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.mem-card .m-h .spk{margin-left:auto;font-size:12px;color:var(--accent);background:#fff;border:1px solid #f3c8ab;border-radius:99px;padding:2px 10px;font-weight:600}
+.mem-card .m-d{font-size:14px;color:#7c3a12;line-height:1.85}
+
+/* ===== quiz ===== */
+.q-card{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;background:#fffdf9}
+.q-card .q-t{font-weight:700;font-size:14.5px;margin-bottom:10px}
+.q-card .q-t .qn{color:var(--brand);font-weight:800;margin-right:6px}
+.opt{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:7px;font-size:14px;cursor:pointer;transition:.12s;background:#fff}
+.opt .o-key{font-weight:800;color:var(--muted);flex-shrink:0}
+.opt:active{background:#f5f2e9}
+.opt.sel{border-color:var(--brand);background:var(--brand-soft)}
+.opt.correct{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--danger);background:var(--danger-soft)}
+.q-fill{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:15px;outline:none;background:#fff}
+.q-fill:focus{border-color:var(--brand)}
+.q-fill.ok{border-color:var(--ok);background:var(--ok-soft)}
+.q-fill.no{border-color:var(--danger);background:var(--danger-soft)}
+.q-explain{display:none;font-size:13px;background:#f7f4ec;border-radius:10px;padding:9px 12px;margin-top:8px;line-height:1.7;color:#4b4e55}
+.q-explain.show{display:block}
+.q-explain b{color:var(--brand2)}
+.q-explain .ok{color:var(--ok)}
+.q-explain .no{color:var(--danger)}
+.quiz-result{border-radius:12px;padding:13px 15px;margin:12px 0;font-weight:700;font-size:14.5px;text-align:center}
+.quiz-result.pass{background:var(--ok-soft);color:var(--ok)}
+.quiz-result.fail{background:var(--warn-soft);color:var(--warn)}
+.review-banner{background:var(--accent-soft);border:1px solid #f5d2b8;border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:13.5px;color:#8a4a1d}
+.review-banner b{color:var(--accent)}
+
+/* ===== review ===== */
+.review-hero{background:linear-gradient(135deg,#ea6a2e,#d9480f);color:#fff;border-radius:var(--radius);padding:18px;margin-bottom:16px;box-shadow:var(--shadow)}
+.review-hero h2{margin:0 0 4px;font-size:18px}
+.review-hero p{margin:0;font-size:13px;opacity:.94}
+.r-item{display:flex;align-items:center;gap:12px;padding:13px 15px;border:1px solid var(--line);border-radius:14px;background:var(--card);margin-bottom:10px;box-shadow:var(--shadow)}
+.r-item .r-main{flex:1;min-width:0}
+.r-item .r-title{font-weight:700;font-size:14.5px}
+.r-item .r-sub{font-size:12px;color:var(--muted)}
+.r-item .r-days{display:flex;gap:5px}
+.r-dot{width:22px;height:22px;border-radius:99px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}
+.r-dot.done{background:var(--ok-soft);color:var(--ok)}
+.r-dot.due{background:var(--accent-soft);color:var(--accent)}
+.r-dot.wait{background:#f0ede4;color:var(--muted)}
+.section-title{font-size:15px;font-weight:800;margin:18px 0 10px;display:flex;align-items:center;gap:8px}
+.section-title .bar{width:4px;height:16px;border-radius:2px;background:var(--brand);display:inline-block}
+
+/* ===== cards (元素卡) ===== */
+.flip-scene{perspective:1200px;margin:0 auto 14px;max-width:420px}
+.flip-card{position:relative;width:100%;height:250px;transform-style:preserve-3d;transition:transform .5s;cursor:pointer}
+.flip-card.flipped{transform:rotateY(180deg)}
+.flip-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;box-shadow:var(--shadow)}
+.flip-front{background:linear-gradient(150deg,#0f766e,#115e59);color:#fff}
+.flip-back{background:var(--card);border:1px solid var(--line);transform:rotateY(180deg);color:var(--ink)}
+.flip-front .sym{font-size:64px;font-weight:900;letter-spacing:1px}
+.flip-front .mode-tip{font-size:13px;opacity:.85;margin-top:8px}
+.flip-back .b-name{font-size:26px;font-weight:800;color:var(--brand2)}
+.flip-back .b-sub{font-size:13px;color:var(--muted);margin-top:2px}
+.flip-back .b-hint{font-size:14px;margin-top:10px;text-align:center;line-height:1.7;color:#44474d;background:var(--accent-soft);padding:8px 12px;border-radius:10px}
+.card-prog{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.card-prog .bar{flex:1;height:8px;background:#e6e0d2;border-radius:99px;overflow:hidden}
+.card-prog .bar i{display:block;height:100%;background:linear-gradient(90deg,#ea6a2e,#f59e0b);border-radius:99px;transition:width .3s}
+.grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px;margin-top:14px}
+.mini-card{border:1px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center;background:var(--card);cursor:pointer}
+.mini-card .m-sym{font-weight:800;font-size:17px}
+.mini-card .m-name{font-size:11.5px;color:var(--muted)}
+.mini-card.done{background:var(--ok-soft);border-color:#bfe3c8}
+.mini-card.done .m-sym{color:var(--ok)}
+
+/* ===== data ===== */
+.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center;box-shadow:var(--shadow)}
+.stat .v{font-size:26px;font-weight:900;color:var(--brand2)}
+.stat .l{font-size:12px;color:var(--muted);margin-top:2px}
+.danger-zone{border:1px solid #f3c6c6;background:#fff8f6}
+.danger-zone .dz-t{color:var(--danger);font-weight:800;font-size:14px}
+.acc{overflow:hidden}
+.acc summary{cursor:pointer;font-weight:700;font-size:14.5px;padding:12px 2px;list-style:none;display:flex;align-items:center;gap:8px}
+.acc summary::-webkit-details-marker{display:none}
+.acc[open] summary{color:var(--brand)}
+
+/* ===== modal & toast ===== */
+.mask{position:fixed;inset:0;background:rgba(20,20,24,.45);z-index:60;display:none;align-items:flex-end;justify-content:center}
+.mask.show{display:flex}
+.modal{background:var(--card);border-radius:20px 20px 0 0;max-width:520px;width:100%;padding:22px 20px 20px;animation:up .22s ease}
+@media(min-width:760px){.mask{align-items:center}.modal{border-radius:20px;margin:0 16px}}
+@keyframes up{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}
+.modal h3{margin:0 0 8px;font-size:17px}
+.modal p{font-size:14px;color:#4b4e55;margin:0 0 16px}
+.modal .row{justify-content:flex-end}
+#toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%) translateY(20px);background:#26282c;color:#fff;padding:10px 18px;border-radius:99px;font-size:13.5px;opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:86vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.empty-emoji{font-size:40px;text-align:center;margin-top:8px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="head-inner">
+    <div class="logo">🧲 初二物理记忆工作台<span class="lab" id="verBadge">人教</span></div>
+    <div class="head-progress">
+      <div class="bar"><i id="hdrBar" style="width:0%"></i></div>
+      <div class="txt"><span id="hdrTxt">0/0</span><span id="hdrHint">先理解，再记忆</span></div>
+    </div>
+    <div class="head-tools">
+      <button class="icon-btn" id="verBtn" title="切换教材版本">📖</button>
+      <button class="icon-btn" id="fontMinus" title="减小字号">A−</button>
+      <button class="icon-btn" id="fontPlus" title="增大字号">A+</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="view"></main>
+
+<nav class="tabs" id="tabs">
+  <a href="#/" data-tab="home"><span class="ic">📚</span>学习</a>
+  <a href="#/review" data-tab="review"><span class="ic">🔁</span>复习<span class="badge" id="revBadge" style="display:none"></span></a>
+  <a href="#/cards" data-tab="cards"><span class="ic">🃏</span>公式卡</a>
+  <a href="#/data" data-tab="data"><span class="ic">📊</span>我的</a>
+</nav>
+
+<div class="mask" id="mask"><div class="modal" id="modalBox"></div></div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* ============================================================
+   内容数据（人教版九年级化学上册 · 理解式学习）
+   每个知识点 = 生活场景 → 理解 → 辨析 → 记忆 → 闯关
+   ============================================================ */
+const GUIDE = {
+  title: '这个工作台怎么用',
+  points: [
+    ['第一步 · 看懂再记', '每个知识点按「生活场景 → 理解 → 辨析 → 记忆 → 闯关」走。物理先讲"为什么"（模型、实验、生活中的例子），再记公式和结论。'],
+    ['第二步 · 学完就闯关', '每个知识点末尾有测验，答对 80% 以上点亮「已掌握」。错了看解析，再来一次。'],
+    ['第三步 · 按时复习', '掌握后第 2、4、7 天回来主动回忆：先凭记忆答题，再对照答案。正确率不足一半自动顺延。'],
+    ['第四步 · 随时从 0 开始', '「我的」页可清空进度重新开始，也可导出/导入进度，换设备不丢。']
+  ],
+  rhythm: '开学前：按章节顺序每周学 2～3 个知识点，先从运动、声、温度这些生活里最常见的内容开始。开学后：跟着老师进度，当天学完当天闯关，第 2/4/7 天按提醒复习。'
+};
+
+/* 共享知识点池（人教版八上，苏科版八上复用同一套知识按各自章节组织） */
+const TOPIC_POOL = [
+{
+  id:'t01', t:'长度和时间的测量', tag:'测量 · 误差与错误',
+  scene:'体育课测 50 米成绩、量身高、看手表——测量是物理的第一步，也是"误差"第一次登场的地方。',
+  und:[
+    {h:'长度的国际单位是米（m）', d:'单位阶梯：<b>km → m → dm → cm → mm → μm → nm</b>（1 km = 10³ m，1 m = 10³ mm，1 mm = 10³ μm）。记住"千进制"，换算就不会乱。'},
+    {h:'刻度尺使用四步：认、放、读、记', d:'①认：看清<b>量程</b>和<b>分度值</b>；②放：刻度线紧贴被测物体、与测量方向平行；③读：视线<b>正对</b>刻度线，读数要<b>估读到分度值的下一位</b>（分度值 1mm 的尺要读到 0.1mm）；④记：数字 + 单位。'},
+    {h:'误差 vs 错误（必考辨析）', d:'<b>错误</b>：方法不对/粗心造成，<b>可以避免</b>；<b>误差</b>：测量值与真实值之间的差异，<b>不可避免</b>（工具和人为因素）。减小误差：<b>多次测量取平均值</b>、用更精密的仪器、改进方法。'},
+    {h:'时间的测量', d:'国际单位秒（s）；停表读数：<b>小表盘读分钟、大表盘读秒</b>，注意分针过半圈时秒针按 30s 以上读。'}
+  ],
+  dis:[{t:'高频坑', rows:[
+    ['误差能消除吗', '不能！只能减小（多次测量取平均值）'],
+    ['错误能避免吗', '能！方法正确、认真操作即可避免'],
+    ['零刻度线磨损了', '从其他整刻度线开始测，读数相减即可'],
+    ['"估计值"是多余的？', '不是！估读是刻度尺读数的必备部分']
+  ]}],
+  mem:[{h:'一句话总结', d:'"<b>认放读记四步走，读数估到分度值下一位；误差不可免、错误可避免，多次测量取平均。</b>"'}],
+  checks:[
+    {q:'下列单位换算正确的是（　）', type:'choice', opts:['1 km = 100 m','1 m = 1000 mm','1 cm = 10 m','1 μm = 10 mm'], a:'B', e:'1 m = 10³ mm = 1000 mm。km→m 是 10³ 倍，不是 10²。'},
+    {q:'关于误差和错误，下列说法正确的是（　）', type:'choice', opts:['误差就是错误','误差可以完全消除','多次测量取平均值可以减小误差','只要认真测量就没有误差'], a:'C', e:'误差不可避免但可减小，多次测量取平均值是常用方法；错误可以避免。'},
+    {q:'用分度值为 1mm 的刻度尺测物体长度，下列记录正确的是（　）', type:'choice', opts:['2.3 cm','2.34 cm','2.345 cm','2 cm'], a:'B', e:'要估读到分度值的下一位，1mm 分度值的尺应读到 0.1mm，即 2.34 cm。'}
+  ]
+},
+{
+  id:'t02', t:'运动的描述（参照物）', tag:'概念 · 运动和静止是相对的',
+  scene:'坐在飞驰的高铁上看窗外，感觉树在"往后跑"；飞机空中加油时，两架飞机却相对静止。同一个物体，为什么既说它动、又说它静？',
+  und:[
+    {h:'机械运动', d:'物体<b>位置随时间的变化</b>叫机械运动。宇宙中一切物体都在运动，绝对静止的物体不存在。'},
+    {h:'参照物：判断动与静的标准', d:'判断一个物体运动还是静止，必须先<b>选一个标准物体</b>（假定它不动），这个标准物体叫<b>参照物</b>。物体相对于参照物<b>位置改变→运动</b>；位置不变→静止。'},
+    {h:'参照物怎么选', d:'参照物可以<b>任意选择</b>（可以是运动的物体），但<b>不能选被研究的物体本身</b>；通常选地面或相对地面静止的物体最方便。'},
+    {h:'运动和静止的相对性', d:'同一物体，选不同参照物，运动情况可能不同——这就是<b>相对性</b>。空中加油：以加油机为参照物，受油机静止；以地面为参照物，都在运动。'}
+  ],
+  dis:[{t:'易错点', rows:[
+    ['参照物一定是静止的吗', '不一定！运动的物体也可以做参照物'],
+    ['能选被研究物体自己做参照物吗', '不能（那样永远是静止的，失去意义）'],
+    ['"太阳从东方升起"以什么为参照物', '地面（地球）'],
+    ['坐在车里看路边树后退', '以车（或自己）为参照物']
+  ]}],
+  mem:[{h:'一句话总结', d:'"<b>要判断动与静，先选参照物；相对位置变=动，不变=静。</b>"<br>口诀：动没动，看和参照物的位置变没变。'}],
+  checks:[
+    {q:'坐在行驶的汽车里，以汽车为参照物，路边的树是（　）', type:'choice', opts:['静止的','向后运动的','向前运动的','无法判断'], a:'B', e:'以汽车为参照物，树相对汽车的位置在不断向后改变，所以树向后运动。'},
+    {q:'判断：参照物必须选择静止不动的物体。', type:'judge', a:'错', e:'参照物可以任意选择，运动的物体也能做参照物，但不能选被研究物体本身。'},
+    {q:'空中加油机给战斗机加油时，要保持相对静止，此时（　）', type:'choice', opts:['以地面为参照物两者静止','以加油机为参照物战斗机静止','以战斗机为参照物加油机在运动','两者速度大小不同'], a:'B', e:'以加油机为参照物，战斗机位置不变，相对静止，才能稳定加油。'}
+  ]
+},
+{
+  id:'t03', t:'运动的快慢（速度与平均速度）', tag:'公式 · 比值定义',
+  scene:'校运会百米赛，怎么比较谁快？同一场比赛比时间；不同时间比路程——物理把"快慢"变成了一个公式。',
+  und:[
+    {h:'速度：路程与时间之比', d:'v = s/t。物理意义：<b>单位时间内通过的路程</b>。这是<b>比值定义法</b>（用两个量的比定义新量）。'},
+    {h:'单位与换算（必考）', d:'主单位 <b>m/s</b>，常用 <b>km/h</b>；换算：<b>1 m/s = 3.6 km/h</b>（记"m/s 换算成 km/h 乘 3.6"）。'},
+    {h:'匀速直线运动', d:'速度不变、沿直线的运动：任意相等时间内通过的路程都相等，v 恒定，s = vt。'},
+    {h:'平均速度（实验）', d:'v = s总 / t总。<b>平均速度不是速度的平均值</b>！测量实验：斜面小车——刻度尺测路程、停表测时间，原理 v = s/t。'}
+  ],
+  dis:[{t:'易错点', rows:[
+    ['平均速度 = 各段速度的平均吗', '不是！用总路程÷总时间'],
+    ['1 m/s 和 3.6 km/h', '数值相等（1 m/s = 3.6 km/h）'],
+    ['单位换算方向', 'm/s → km/h 乘 3.6；km/h → m/s 除以 3.6'],
+    ['v=s/t 中 s 一定越来越大吗', '匀速直线运动才是；一般运动速度会变']
+  ]}],
+  mem:[{h:'一句话总结', d:'"<b>路程比时间得速度，m/s 乘 3.6 变 km/h；平均速度=总路程÷总时间。</b>"'}],
+  checks:[
+    {q:'54 km/h 等于（　）', type:'choice', opts:['15 m/s','150 m/s','5.4 m/s','5400 m/s'], a:'A', e:'54 ÷ 3.6 = 15 m/s（km/h 换算成 m/s 要除以 3.6）。'},
+    {q:'某物体做匀速直线运动，4s 内通过 20m，它的速度是（　）', type:'choice', opts:['5 m/s','80 m/s','0.2 m/s','20 m/s'], a:'A', e:'v = s/t = 20m ÷ 4s = 5 m/s。'},
+    {q:'判断：平均速度就是各段速度的平均值。', type:'judge', a:'错', e:'平均速度 = 总路程 ÷ 总时间，不是速度的平均值。'}
+  ]
+},
+{
+  id:'t04', t:'声音的产生与传播', tag:'声 · 振动与介质',
+  scene:'敲鼓时手发麻、说话时喉咙在震；月球上宇航员面对面也要用无线电——声音到底是怎么来的、怎么传的？',
+  und:[
+    {h:'声音由振动产生', d:'一切<b>正在发声</b>的物体都在<b>振动</b>；振动停止，发声停止。验证：发声的音叉放进水里溅起水花（放大法）。'},
+    {h:'传播需要介质，真空不能传声', d:'声音靠<b>介质</b>（固体、液体、气体）传播；<b>真空不能传声</b>。真空罩实验：抽气过程中铃声越来越小→推理出真空不能传声（理想实验法）。'},
+    {h:'声速', d:'不同介质声速不同，一般 <b>v固 > v液 > v气</b>；15℃空气中声速 <b>340 m/s</b>。声速还随温度升高而增大。'},
+    {h:'回声', d:'声音碰到障碍物被反射回来。人耳要区分回声与原声，回声到达人耳需比原声晚 <b>0.1s</b> 以上。测距：s = vt / 2（声音走一个来回）。'}
+  ],
+  dis:[{t:'易错点', rows:[
+    ['"振动停止声音立即消失"对吗', '不对！发声停止，但已产生的声音还在传播'],
+    ['真空中声音', '不能传播（宇航员要无线电）'],
+    ['声音在哪种介质中最快', '固体（v固>v液>v气）'],
+    ['回声测距为什么除以 2', '声音往返，路程是距离的两倍']
+  ]}],
+  mem:[{h:'一句话总结', d:'"<b>振动发声、介质传声、真空无声；15℃空气 340 m/s；回声测距记得除以 2。</b>"'}],
+  checks:[
+    {q:'在月球上，宇航员不能直接对话，必须借助无线电，这是因为（　）', type:'choice', opts:['月球上没有空气，真空不能传声','月球引力太小','月球上声音太小','宇航员戴着面罩'], a:'A', e:'声音传播需要介质，月球表面是真空，声音无法传播。'},
+    {q:'声音在下列介质中传播最快的是（　）', type:'choice', opts:['空气','水','钢铁','真空'], a:'C', e:'一般 v固>v液>v气；真空不能传声。钢铁是固体，声速最快。'},
+    {q:'判断：正在发声的物体一定在振动。', type:'judge', a:'对', e:'声音由振动产生，一切正在发声的物体都在振动。'}
+  ]
+},
+{
+  id:'t05', t:'声音的特性', tag:'声 · 音调响度音色',
+  scene:'女高音"尖"、男低音"沉"；合唱时你能从几百人里听出朋友的声音——声音的三个"身份证"：音调、响度、音色。',
+  und:[
+    {h:'音调：声音的高低，由频率决定', d:'<b>频率</b>：每秒振动的次数（单位 Hz）。频率越高，音调越高。人耳能听到 <b>20~20000 Hz</b>；低于 20 Hz 是<b>次声波</b>（地震海啸），高于 20000 Hz 是<b>超声波</b>（蝙蝠、B超）。'},
+    {h:'响度：声音的强弱，由振幅决定', d:'<b>振幅</b>越大，响度越大；还跟距声源的远近有关。'},
+    {h:'音色：声音的特色，由材料和结构决定', d:'不同发声体的音色不同——"闻声识人"靠的就是音色。'},
+    {h:'三个"高"字别混淆', d:'女高音的"高"指<b>音调</b>；"高声唱"的"高"指<b>响度</b>。看它描述的是"高低"还是"大小"。'}
+  ],
+  dis:[{t:'一句话区分三特性', rows:[
+    ['音调', '高低 · 频率决定 · 尖/沉'],
+    ['响度', '大小 · 振幅决定 · 强/弱'],
+    ['音色', '特色 · 材料结构决定 · 辨人/辨乐器'],
+    ['超声波次声波', '频率超出人耳范围（不是响度问题）']
+  ]}],
+  mem:[{h:'口诀', d:'"<b>音调高低看频率，响度大小看振幅，音色辨人看结构。</b>"<br>注意：频率高≠声音大，别把"尖"和"响"混为一谈。'}],
+  checks:[
+    {q:'"闻其声而知其人"，主要是根据声音的（　）', type:'choice', opts:['音调','响度','音色','声速'], a:'C', e:'音色由发声体材料结构决定，能用来分辨不同的人或乐器。'},
+    {q:'用力敲鼓与轻敲鼓相比，主要改变的是声音的（　）', type:'choice', opts:['音调','响度','音色','频率'], a:'B', e:'用力敲振幅大，响度大。音调由频率决定，与用力大小无关。'},
+    {q:'判断：频率越高的声音，响度一定越大。', type:'judge', a:'错', e:'频率决定音调，振幅决定响度，两者无关。'}
+  ]
+},
+{
+  id:'t06', t:'声的利用与噪声控制', tag:'声 · 信息与能量',
+  scene:'B 超能看到肚子里的宝宝、倒车雷达能测距、超声波能"洗"眼镜——同一个声音，既能传信息又能干体力活。',
+  und:[
+    {h:'声传递信息（用耳朵"听"）', d:'B超（超声成像）、声呐/倒车雷达（<b>回声定位</b>：发射超声波→接收回声→算距离）、听诊器。'},
+    {h:'声传递能量（让声"干活"）', d:'超声波<b>清洗</b>精密仪器、超声波<b>碎石</b>（击碎肾结石）、超声波除尘、声波吹灭蜡烛（实验）。'},
+    {h:'噪声：从环保角度定义', d:'凡是<b>妨碍人们正常休息、学习和工作</b>的声音都是噪声（不只是难听的声音）。等级单位：<b>分贝 dB</b>。'},
+    {h:'控制噪声的三条途径', d:'①在<b>声源处</b>减弱：给发动机装消声器；②在<b>传播过程中</b>减弱：隔音墙、关门窗、种树；③在<b>人耳处</b>减弱：戴耳罩、耳机。'}
+  ],
+  dis:[{t:'高频坑', rows:[
+    ['乐音一定不是噪声吗', '错！打扰学习的乐音也是噪声'],
+    ['B 超利用的是', '声传递信息（回声定位）'],
+    ['超声波碎石利用的是', '声传递能量'],
+    ['隔音墙属于', '传播过程中减弱（不是声源处）']
+  ]}],
+  mem:[{h:'一句话总结', d:'"<b>信息靠回声定位，能量会清洗碎石；控噪三关：声源、传播、人耳。</b>"'}],
+  checks:[
+    {q:'下列事例中，利用声传递能量的是（　）', type:'choice', opts:['B超检查身体','倒车雷达','超声波清洗眼镜','蝙蝠回声定位'], a:'C', e:'超声波清洗是利用声波携带的能量做功；B超、雷达、回声定位都是传递信息。'},
+    {q:'城市道路旁安装隔音墙，是在（　）减弱噪声', type:'choice', opts:['声源处','传播过程中','人耳处','发声体处'], a:'B', e:'隔音墙阻挡声音传播，属于传播过程中减弱。'},
+    {q:'判断：从环保角度看，优美的音乐如果妨碍他人休息，也属于噪声。', type:'judge', a:'对', e:'噪声定义是"妨碍正常生活的任何声音"，与是否好听无关。'}
+  ]
+},
+{
+  id:'t07', t:'温度与温度计', tag:'热 · 摄氏温标',
+  scene:'发烧先量体温、天气预报报"最高气温"——温度怎么来的？温度计为什么能"量"冷热？',
+  und:[
+    {h:'温度与摄氏温标', d:'温度表示物体的<b>冷热程度</b>。摄氏温标：1 标准大气压下<b>冰水混合物 0℃</b>、<b>沸水 100℃</b>，中间分成 100 等份，每份 1℃。'},
+    {h:'温度计的原理', d:'常用温度计利用<b>液体热胀冷缩</b>的原理（水银、酒精、煤油）。理解：温度变化→液体体积变化→液柱升降。'},
+    {h:'温度计使用四要点', d:'①看<b>量程</b>和<b>分度值</b>；②玻璃泡<b>全部浸入</b>被测液体，不碰容器底和壁；③示数<b>稳定后</b>再读数；④读数时玻璃泡<b>不能离开</b>被测物体，视线与液柱上表面<b>相平</b>。'},
+    {h:'体温计的特殊之处', d:'量程 35~42℃、分度值 0.1℃、<b>有缩口</b>（水银不能自动回流）→ 可以<b>离开人体读数</b>，用前要<b>甩</b>几下。'}
+  ],
+  dis:[{t:'易错点', rows:[
+    ['温度计能离开被测物读数吗', '普通温度计不行（体温计有缩口才可以）'],
+    ['体温计用前', '要甩（把水银甩回玻璃泡）'],
+    ['读数视线', '与液柱上表面相平（俯视偏大、仰视偏小）'],
+    ['-5℃读作', '零下 5 摄氏度（不能说"负五度"）']
+  ]}],
+  mem:[{h:'一句话总结', d:'"<b>冰 0 水 100，热胀冷缩做温度计；体温计有缩口，可离体读数，用前要甩。</b>"'}],
+  checks:[
+    {q:'体温计可以离开人体读数，是因为（　）', type:'choice', opts:['体温计比较短','玻璃泡上方有一段缩口','体温计是水银的','量程较小'], a:'B', e:'缩口使水银不能自动回流，离开人体后示数不变。'},
+    {q:'用温度计测液体温度，正确的操作是（　）', type:'choice', opts:['玻璃泡碰容器底','玻璃泡全部浸入且不碰容器底壁','读数时离开液体','视线俯视液柱'], a:'B', e:'玻璃泡要全部浸入被测液体，不碰容器底和壁，示数稳定后读数。'},
+    {q:'判断：0℃ 就是没有温度。', type:'judge', a:'错', e:'0℃ 是摄氏温标的冰点，是具体的温度值，不是"没有温度"。'}
+  ]
+},
+{
+  id:'t08', t:'熔化和凝固', tag:'热 · 晶体与非晶体',
+  scene:'冰化成水、蜡烛油滴下来——同样是"化"，为什么海波熔化时温度不变，而蜡烛越化越热？',
+  und:[
+    {h:'熔化与凝固', d:'<b>熔化</b>：固态→液态（<b>吸热</b>）；<b>凝固</b>：液态→固态（<b>放热</b>）。'},
+    {h:'晶体 vs 非晶体（核心区别）', d:'<b>晶体</b>：有固定<b>熔点</b>（海波、冰、各种金属）——熔化过程中温度<b>保持不变</b>（图像有一段水平线）；<b>非晶体</b>：无固定熔点（蜡、松香、玻璃）——熔化过程温度持续升高（图像一直上升）。'},
+    {h:'熔点与凝固点', d:'晶体熔化时的温度叫熔点；同种晶体，<b>凝固点 = 熔点</b>（如冰 0℃）。'},
+    {h:'理解"冰水混合物"恒为 0℃', d:'标准大气压下，冰水共存时温度保持 0℃：冰在熔化（吸热）但温度不变。'}
+  ],
+  dis:[{t:'易错点', rows:[
+    ['晶体熔化时温度不变，还吸热吗', '吸热！吸收的热量用于"破坏晶格结构"，温度不变'],
+    ['非晶体有熔点吗', '没有（如玻璃、蜡、松香）'],
+    ['海波熔化图像', '先升→水平（熔化中）→再升'],
+    ['冰水混合物温度', '标准大气压下恒为 0℃（有冰有水的状态）']
+  ]}],
+  mem:[{h:'一句话总结', d:'"<b>晶体有熔点，熔化温度不变；非晶没有点，一路升上来。熔化吸热、凝固放热。</b>"'}],
+  checks:[
+    {q:'下列物质中，属于晶体的是（　）', type:'choice', opts:['玻璃','蜡','海波','松香'], a:'C', e:'海波有固定熔点，是晶体；玻璃、蜡、松香没有固定熔点，是非晶体。'},
+    {q:'晶体在熔化过程中（　）', type:'choice', opts:['温度升高，继续吸热','温度不变，继续吸热','温度降低，停止吸热','温度不变，停止吸热'], a:'B', e:'晶体熔化时吸热但温度保持在熔点不变。'},
+    {q:'判断：同一种晶体的熔点和凝固点相同。', type:'judge', a:'对', e:'如冰的熔点和水的凝固点都是 0℃（1 标准大气压）。'}
+  ]
+},
+{
+  id:'t09', t:'汽化和液化', tag:'热 · 蒸发与沸腾',
+  scene:'湿衣服晾干、水烧开冒"白气"、夏天冰棍周围也有"白气"——这些都是汽化和液化，一个吸热一个放热。',
+  und:[
+    {h:'汽化：液态→气态（吸热），有两种方式', d:'<b>蒸发</b>：任何温度下、只在液体表面、缓慢进行；<b>沸腾</b>：一定温度（沸点）下、液体内部和表面同时、剧烈进行。'},
+    {h:'影响蒸发快慢的三个因素', d:'①液体<b>温度</b>越高蒸发越快；②液体<b>表面积</b>越大蒸发越快；③液体表面<b>空气流动</b>越快蒸发越快（晾衣服：摊开、通风、晒太阳）。'},
+    {h:'沸腾的特点（图像水平段）', d:'达到<b>沸点</b>、<b>继续吸热</b>、温度<b>保持不变</b>。沸点与气压有关：<b>气压越高，沸点越高</b>（高压锅）。'},
+    {h:'液化：气态→液态（放热）', d:'方式：①<b>降低温度</b>（所有气体都可以）；②<b>压缩体积</b>（液化石油气）。<b>"白气"是液态小水珠，不是水蒸气</b>（水蒸气看不见）——烧水壶口、冰棍周围的"白气"都是水蒸气遇冷液化。'}
+  ],
+  dis:[{t:'蒸发 vs 沸腾对比', rows:[
+    ['发生条件', '蒸发：任何温度 / 沸腾：达到沸点'],
+    ['发生位置', '蒸发：液体表面 / 沸腾：表面和内部同时'],
+    ['剧烈程度', '蒸发：缓慢 / 沸腾：剧烈'],
+    ['温度变化', '蒸发：吸热降温（制冷）/ 沸腾：吸热不升温']
+  ]}],
+  mem:[{h:'一句话总结', d:'"<b>蒸发看三样：温度、面积、风；沸腾到沸点，吸热不升温；白气是水珠，液化在放热。</b>"'}],
+  checks:[
+    {q:'夏天从冰箱拿出的冰棍周围冒"白气"，这是（　）', type:'choice', opts:['冰棍升华的水蒸气','空气中的水蒸气液化形成的小水珠','冰棍熔化的水','冰棍的固体颗粒'], a:'B', e:'空气中的水蒸气遇冷液化成小水珠（"白气"），不是水蒸气本身（看不见）。'},
+    {q:'下列措施中，能加快蒸发的是（　）', type:'choice', opts:['把湿衣服拧成一团','用保鲜膜盖住水杯','把粮食摊开晾晒','把蔬菜放进冰箱'], a:'C', e:'摊开增大表面积、晾晒提高温度并加快空气流动，都加快蒸发。'},
+    {q:'判断：水沸腾后继续加热，温度会不断升高。', type:'judge', a:'错', e:'沸腾时吸热但温度保持在沸点不变。'}
+  ]
+},
+{
+  id:'t10', t:'升华和凝华', tag:'热 · 跳过液态的变身',
+  scene:'樟脑丸放久了变小、冬天窗玻璃上开出"冰花"、地面上的霜——固态和气态之间，还能直接"变身"。',
+  und:[
+    {h:'升华：固态→气态（吸热）', d:'不经过液态：樟脑丸变小、冰冻的衣服变干（<b>固态直接变气态</b>）、碘加热升华、白炽灯钨丝变细（钨升华）。'},
+    {h:'凝华：气态→固态（放热）', d:'不经过液态：<b>霜</b>、雾凇、窗玻璃上的<b>冰花</b>（室内水蒸气遇冷玻璃直接凝华）、灯丝上"钨粒"（钨蒸气凝华）。'},
+    {h:'六种物态变化总表（三吸三放）', d:'<b>吸热</b>：熔化、汽化、升华；<b>放热</b>：凝固、液化、凝华。记忆：往"气"走（变气体）要吸热，往"固"走（变固体）放热。'},
+    {h:'霜 vs 露（凝华 vs 液化）', d:'霜：水蒸气直接凝华成固态小冰晶（放热）；露：水蒸气液化成液态小水珠（放热）。温度更低时才会凝华成霜。'}
+  ],
+  dis:[{t:'易错点', rows:[
+    ['冰冻衣服变干是蒸发吗', '不是！固态直接变气态，是升华'],
+    ['霜是凝华还是液化', '凝华（气→固，冰晶）'],
+    ['露是凝华还是液化', '液化（气→液，水珠）'],
+    ['灯丝变细+灯泡内壁变黑', '钨丝升华+钨蒸气凝华']
+  ]}],
+  mem:[{h:'一句话总结', d:'"<b>升华吸热、凝华放热；霜是凝华、露是液化；六种变化三吸三放。</b>"'}],
+  checks:[
+    {q:'冬天，窗玻璃上出现的冰花是（　）', type:'choice', opts:['室内的水蒸气液化形成','室内的水蒸气凝华形成','室外的水蒸气凝华形成','室内的水凝固形成'], a:'B', e:'室内较暖的水蒸气遇到冰冷的玻璃直接凝华成冰晶，所以冰花在玻璃内表面。'},
+    {q:'下列现象中，属于升华的是（　）', type:'choice', opts:['露水的形成','樟脑丸变小','冰棍冒白气','水烧开冒泡'], a:'B', e:'樟脑丸由固态直接变为气态（升华）而变小。露是液化，白气是液化，冒泡是汽化。'},
+    {q:'判断：物质升华时吸收热量。', type:'judge', a:'对', e:'升华吸热（如利用升华吸热做制冷）；凝华放热。'}
+  ]
+},
+{
+  id:'t11', t:'光的直线传播', tag:'光 · 影子与像',
+  scene:'影子、日食月食、手影游戏、排队"看齐"——这些现象背后是同一个事实：光走直线。',
+  und:[
+    {h:'光的直线传播', d:'光在<b>同种均匀介质</b>中沿直线传播。注意两个前提：同种介质、均匀。'},
+    {h:'光线：理想模型', d:'用带箭头的直线表示光的传播<b>路径和方向</b>，这是<b>模型法</b>（实际不存在"一条条"光线）。'},
+    {h:'光的直线传播现象', d:'影子（光被挡住）、<b>日食月食</b>、<b>小孔成像</b>（倒立实像）、激光准直、射击瞄准、排队看齐。'},
+    {h:'光速', d:'真空中光速 <b>c = 3×10⁸ m/s</b>（约 3×10⁵ km/s）；光在真空中速度最大，<b>v真 > v空 > v水 > v玻</b>。'}
+  ],
+  dis:[{t:'易错点', rows:[
+    ['小孔成像的形状', '与孔的形状无关，是物体的倒立实像'],
+    ['光一定沿直线吗', '同种均匀介质才沿直线；不均匀介质会弯（海市蜃楼）'],
+    ['月食是光的什么现象', '直线传播（地球挡住太阳光）'],
+    ['影子大小变化', '光源越近、离墙越远，影子越大']
+  ]}],
+  mem:[{h:'一句话总结', d:'"<b>同种均匀沿直线，影子日食小孔像；光速真空 3×10⁸，光线是模型。</b>"'}],
+  checks:[
+    {q:'下列现象中，属于光的直线传播的是（　）', type:'choice', opts:['水中倒影','小孔成像','筷子弯折','雨后彩虹'], a:'B', e:'小孔成像是光沿直线传播形成的倒立实像；倒影是反射，弯折和彩虹是折射/色散。'},
+    {q:'光在真空中的传播速度约为（　）', type:'choice', opts:['340 m/s','3×10⁸ m/s','3×10⁵ m/s','3×10⁸ km/s'], a:'B', e:'真空光速 3×10⁸ m/s（约 3×10⁵ km/s）。340 m/s 是空气中的声速。'},
+    {q:'判断：小孔成像所成的像是正立的。', type:'judge', a:'错', e:'小孔成像是倒立的实像（上下左右都颠倒），与孔的形状无关。'}
+  ]
+},
+{
+  id:'t12', t:'光的反射', tag:'光 · 反射定律',
+  scene:'我们能从各个方向看到黑板上的字，可阳光照在窗户上却"晃眼"——同样是反射，为什么不一样？',
+  und:[
+    {h:'光的反射定律（三条）', d:'①反射光线、入射光线、<b>法线在同一平面内</b>（三线共面）；②反射光线、入射光线<b>分居法线两侧</b>；③<b>反射角 = 入射角</b>（注意顺序：先有入射角，反射角等于它）。'},
+    {h:'光路可逆', d:'如果光逆着反射光线射入，会逆着原入射光线射出——光的反射光路可逆。'},
+    {h:'镜面反射 vs 漫反射', d:'<b>镜面反射</b>：平行光射到光滑表面，反射光仍平行（迎着反射光看很亮，如晃眼的窗户、黑板反光）；<b>漫反射</b>：平行光射到粗糙表面，反射光射向四面八方（所以<b>能从各个方向看到物体</b>）。<b>两种反射都遵守反射定律。</b>'},
+    {h:'入射角变化的规律', d:'入射角增大，反射角也增大（始终相等）；入射光线垂直入射时，入射角=反射角=0°，反射光线沿原路返回。'}
+  ],
+  dis:[{t:'高频坑', rows:[
+    ['漫反射遵守反射定律吗', '遵守！只是反射面粗糙，反射方向不同'],
+    ['"反射角等于入射角"能反过来说吗', '不能！因果关系：入射角决定反射角'],
+    ['垂直入射', '反射角=入射角=0°，沿原路返回'],
+    ['我们能看见不发光的物体', '因为物体发生漫反射，光进入眼睛']
+  ]}],
+  mem:[{h:'口诀', d:'"<b>三线共面、两线分居、两角相等；漫反射也守规矩，让你处处看得见。</b>"'}],
+  checks:[
+    {q:'我们能从不同方向看到本身不发光的物体，是因为（　）', type:'choice', opts:['物体发出光','物体发生镜面反射','物体发生漫反射','眼睛发出光'], a:'C', e:'粗糙表面把光向四面八方反射（漫反射），各个方向都能看到。'},
+    {q:'入射光线与镜面的夹角为 30°，则反射角是（　）', type:'choice', opts:['30°','60°','90°','150°'], a:'B', e:'入射角是入射光线与法线的夹角 = 90°−30° = 60°，反射角=入射角=60°。'},
+    {q:'判断：镜面反射遵循光的反射定律，漫反射不遵循。', type:'judge', a:'错', e:'镜面反射和漫反射都遵循光的反射定律，区别只在反射面是否光滑。'}
+  ]
+},
+{
+  id:'t13', t:'平面镜成像', tag:'光 · 等大等距的虚像',
+  scene:'照镜子：镜子里的"你"和你一样大、离镜子一样远，但伸手摸不到——那是虚像。',
+  und:[
+    {h:'平面镜成像特点（四句话）', d:'①<b>等大</b>：像与物大小相等；②<b>等距</b>：像到镜面距离 = 物到镜面距离；③像与物的连线<b>垂直</b>于镜面；④成的是<b>虚像</b>（光屏承接不到）。'},
+    {h:'实验方法：等效替代法', d:'用<b>玻璃板</b>代替平面镜（能透过看到后面的蜡烛），用一支<b>完全相同</b>的蜡烛去"替代"像的位置。要点：玻璃板要<b>竖直</b>放置、用<b>薄</b>玻璃板（避免重影）。'},
+    {h:'虚像是怎么来的', d:'虚像不是实际光线会聚成的，而是<b>反射光线的反向延长线</b>相交形成的——所以光屏接不到。'},
+    {h:'"人走近，像变大"吗', d:'<b>不变</b>！像的大小始终等于物的大小，与距离无关（人走近，像也走近，但大小不变）。'}
+  ],
+  dis:[{t:'易错点', rows:[
+    ['像的大小与距离有关吗', '无关！始终等大（镜子不会把你变大变小）'],
+    ['玻璃板为什么要竖直', '否则像与蜡烛不能重合，找不到像的位置'],
+    ['用玻璃板不用平面镜', '便于确定像的位置（等效替代）'],
+    ['虚像能成在光屏上吗', '不能']
+  ]}],
+  mem:[{h:'口诀', d:'"<b>等大等距垂直虚像；玻璃板竖直、薄板、等效替代找像位。</b>"'}],
+  checks:[
+    {q:'平面镜成像的特点是（　）', type:'choice', opts:['正立等大的实像','正立等大的虚像','倒立缩小的实像','正立放大的虚像'], a:'B', e:'平面镜成的是正立、等大、等距、与物关于镜面对称的虚像。'},
+    {q:'人站在平面镜前 1m 处，镜中的像离人（　）', type:'choice', opts:['1m','2m','0.5m','无法确定'], a:'B', e:'像到镜面距离=物到镜面距离=1m，所以像到人 2m。'},
+    {q:'判断：人向平面镜走近时，镜中的像会变大。', type:'judge', a:'错', e:'像始终与物等大，走近时像的大小不变，只是像到镜面距离变小。'}
+  ]
+},
+{
+  id:'t14', t:'光的折射', tag:'光 · 空气中的角大',
+  scene:'筷子插进水里好像"断了"、池水看起来比实际浅、叉鱼要叉"鱼的下方"——都是光的折射在捣鬼。',
+  und:[
+    {h:'什么是折射', d:'光从一种介质<b>斜射</b>入另一种介质时，传播方向发生偏折，叫光的折射（垂直入射方向不变）。'},
+    {h:'折射规律', d:'①三线共面、分居两侧；②光从空气斜射入水/玻璃：<b>折射角 < 入射角</b>；光从水/玻璃射入空气：折射角 > 入射角——一句话：<b>"空气中的角大"</b>；③垂直入射方向不变；④光路可逆。'},
+    {h:'池水变浅的原理', d:'池底反射的光从水射向空气，折射光线偏离法线，人眼逆着折射光看去，看到的是池底的<b>虚像</b>，位置比真实位置<b>偏高</b>（所以水看起来浅了）。'},
+    {h:'现象归类', d:'池水变浅、筷子弯折、海市蜃楼、看鱼要往下叉——都是折射；水中倒影是反射。'}
+  ],
+  dis:[{t:'易错点', rows:[
+    ['"看到的是鱼"本身吗', '不是！看到的是鱼的虚像，位置偏高，叉鱼要叉下方'],
+    ['空气中的角', '总是大的（无论从空气到介质还是反向）'],
+    ['垂直入射', '传播方向不变'],
+    ['水中倒影是折射吗', '不是！是平面镜成像（反射）']
+  ]}],
+  mem:[{h:'一句话总结', d:'"<b>空气中的角大；池水变浅、筷子弯折都是虚像。</b>"'}],
+  checks:[
+    {q:'潜水员在水中看岸上的树，会觉得树（　）', type:'choice', opts:['变矮了','变高了','高度不变','看不清'], a:'B', e:'岸上树的光从空气斜射入水中，折射角小于入射角，人眼逆着折射光看，看到树变高的虚像。'},
+    {q:'下列现象属于光的折射的是（　）', type:'choice', opts:['水中倒影','小孔成像','池水看起来变浅','平面镜成像'], a:'C', e:'池水变浅是光从水射向空气发生折射形成的虚像；倒影/平面镜是反射，小孔成像是直线传播。'},
+    {q:'判断：光从空气垂直射入水中时，传播方向不变。', type:'judge', a:'对', e:'垂直入射时折射角=入射角=0°，方向不变。'}
+  ]
+},
+{
+  id:'t15', t:'光的色散', tag:'光 · 白光的秘密',
+  scene:'雨后的彩虹、红苹果、绿叶、彩色电视——颜色的秘密，都藏在一束白光里。',
+  und:[
+    {h:'光的色散', d:'白光通过<b>三棱镜</b>分解成<b>红橙黄绿蓝靛紫</b>七色光（牛顿实验）。说明：白光不是单色光，是由多种色光混合而成。'},
+    {h:'色光三原色', d:'<b>红、绿、蓝</b>——彩色电视机就是靠这三种色光混合出各种颜色。'},
+    {h:'物体的颜色（理解规律）', d:'<b>透明物体</b>：透过什么色光就显什么色（红色玻璃透过红光）；<b>不透明物体</b>：反射什么色光就显什么色（红苹果反射红光，吸收其他色光）。<b>白色</b>物体反射所有色光，<b>黑色</b>物体吸收所有色光。'},
+    {h:'应用理解', d:'阳光下穿黑衣服比白衣服热——黑色吸收所有色光（能量多）；红色玻璃窗让室内偏红。'}
+  ],
+  dis:[{t:'易错点', rows:[
+    ['色光三原色', '红绿蓝（颜料三原色是红黄蓝，别混）'],
+    ['黑色物体', '吸收所有色光（不是反射黑光）'],
+    ['白色物体', '反射所有色光'],
+    ['彩虹形成', '太阳光被小水珠色散（折射+反射）']
+  ]}],
+  mem:[{h:'一句话总结', d:'"<b>白光七色是三棱镜分出来的；红绿蓝是色光三原色；透什么显什么、反射什么显什么。</b>"'}],
+  checks:[
+    {q:'色光的三原色是（　）', type:'choice', opts:['红黄蓝','红绿蓝','红橙黄','青蓝紫'], a:'B', e:'色光三原色是红、绿、蓝；红黄蓝是颜料的三原色。'},
+    {q:'红苹果看起来是红色的，是因为它（　）', type:'choice', opts:['发出红光','反射红光，吸收其他色光','吸收红光','透过红光'], a:'B', e:'不透明物体的颜色由它反射的色光决定：红苹果反射红光、吸收其他色光。'},
+    {q:'判断：白光通过三棱镜后变成单一颜色的光。', type:'judge', a:'错', e:'白光被分解成红橙黄绿蓝靛紫七色光，说明白光是由多种色光混合而成的复色光。'}
+  ]
+},
+{
+  id:'t16', t:'透镜', tag:'光 · 会聚与发散',
+  scene:'放大镜看字变大、近视镜看东西变小——都是"镜片"，为什么相反？秘密在"厚薄"和"形状"。',
+  und:[
+    {h:'凸透镜与凹透镜', d:'<b>凸透镜</b>：中间厚、边缘薄，对光有<b>会聚</b>作用；<b>凹透镜</b>：中间薄、边缘厚，对光有<b>发散</b>作用（理解：都是光的折射造成的）。'},
+    {h:'基本概念', d:'主光轴（过两球心的直线）、光心 O（透镜中心，过光心的光方向不变）、<b>焦点 F</b>（平行于主光轴的光会聚/发散反向延长线的交点）、<b>焦距 f</b>（焦点到光心的距离）。'},
+    {h:'三条特殊光线', d:'①平行于主光轴 → 折射后过焦点（凸）/反向延长线过焦点（凹）；②过焦点的光 → 折射后平行于主光轴；③过光心的光 → 方向不变。'},
+    {h:'测焦距的方法', d:'让太阳光（平行光）正对凸透镜，在另一侧找到<b>最小最亮的光斑</b>（焦点），量出光斑到透镜的距离即焦距。'}
+  ],
+  dis:[{t:'易错点', rows:[
+    ['"会聚作用"一定让光线相交吗', '不一定！是让光线"更靠拢"（如平行光变会聚）'],
+    ['凸透镜的形状', '中间厚边缘薄（不是"看起来凸"）'],
+    ['过光心的光线', '传播方向不变'],
+    ['凹透镜也能成像', '成缩小虚像（近视镜片）']
+  ]}],
+  mem:[{h:'一句话总结', d:'"<b>凸会聚、凹发散；平行光过焦点，过焦点变平行，过光心方向不变。</b>"'}],
+  checks:[
+    {q:'凸透镜对光的作用是（　）', type:'choice', opts:['会聚作用','发散作用','反射作用','吸收作用'], a:'A', e:'凸透镜中间厚边缘薄，对光有会聚作用；凹透镜有发散作用。'},
+    {q:'平行于主光轴的光线经过凸透镜后，会（　）', type:'choice', opts:['沿原方向传播','会聚于焦点','发散','反向延长线过焦点'], a:'B', e:'平行于主光轴的光经凸透镜折射后会聚于焦点 F。'},
+    {q:'判断：凹透镜对光有会聚作用。', type:'judge', a:'错', e:'凹透镜中间薄边缘厚，对光有发散作用（近视镜片就是凹透镜）。'}
+  ]
+},
+{
+  id:'t17', t:'凸透镜成像规律', tag:'光 · 一焦分虚实二焦分大小',
+  scene:'照相机、投影仪、放大镜——同一个凸透镜，三种用法，全靠调节"物距"。',
+  und:[
+    {h:'成像规律（u 物距，f 焦距）', d:'<b>u > 2f</b>：倒立、缩小、<b>实</b>像（照相机）；<b>u = 2f</b>：倒立、等大、实像（v=2f，测焦距）；<b>f < u < 2f</b>：倒立、放大、实像（投影仪）；<b>u = f</b>：不成像（平行光射出）；<b>u < f</b>：正立、放大、<b>虚</b>像（放大镜，像与物同侧）。'},
+    {h:'动态规律（考试最爱）', d:'成实像时：<b>"物近像远像变大"</b>（物体靠近焦点，像变远、变大）；成虚像时：物近像近像变小。'},
+    {h:'实像 vs 虚像', d:'<b>实像</b>：实际光线会聚而成，<b>光屏能接到</b>，倒立；<b>虚像</b>：光线反向延长线交点，光屏接不到，正立。'},
+    {h:'应用对应', d:'照相机 u>2f（拍远物）；投影仪 f<u<2f（靠近屏幕像变大）；放大镜 u<f。'}
+  ],
+  dis:[{t:'高频坑', rows:[
+    ['成实像时一定是倒立的吗', '是！实像都倒立，虚像都正立'],
+    ['u=f 时', '不成像（可作平行光源）'],
+    ['投影仪要像更大', '减小物距（靠近镜头），增大像距（远离屏幕）'],
+    ['放大镜离字太远', 'u>f 后会成倒立缩小像，失去放大作用']
+  ]}],
+  mem:[{h:'口诀', d:'"<b>一焦分虚实，二焦分大小；物近像远像变大（成实像时）。</b>"<br>对应：相机 u>2f、投影 f<u<2f、放大镜 u<f。'}],
+  checks:[
+    {q:'照相机照相时，物体到镜头的距离应满足（　）', type:'choice', opts:['u < f','u = f','f < u < 2f','u > 2f'], a:'D', e:'照相机成倒立缩小的实像，物距大于 2 倍焦距。'},
+    {q:'凸透镜焦距为 10cm，把物体放在距透镜 25cm 处，成像情况是（　）', type:'choice', opts:['正立放大的虚像','倒立缩小的实像','倒立放大的实像','不成像'], a:'B', e:'u=25cm > 2f=20cm，成倒立缩小的实像（照相机原理）。'},
+    {q:'判断：实像一定是倒立的，且能成在光屏上。', type:'judge', a:'对', e:'实像由实际光线会聚而成，倒立、光屏能承接；虚像正立、光屏接不到。'}
+  ]
+},
+{
+  id:'t18', t:'眼睛和眼镜', tag:'光 · 近视与远视',
+  scene:'近视眼看不清远处，老花眼看不清近处——同样是"看不清"，矫正的镜片却相反。',
+  und:[
+    {h:'眼睛的工作原理', d:'眼球中的<b>晶状体和角膜</b>相当于凸透镜，<b>视网膜</b>相当于光屏——物体在视网膜上成倒立、缩小的实像，靠大脑"倒正"。'},
+    {h:'近视：像落在视网膜前', d:'晶状体太厚（折光能力太强）或眼球前后径太长 → 远处物体成像在视网膜<b>前方</b> → 看远处模糊。矫正：戴<b>凹透镜</b>（先发散，让像后移到视网膜上）。'},
+    {h:'远视（老花）：像落在视网膜后', d:'晶状体太薄（折光能力太弱）或眼球前后径太短 → 成像在视网膜<b>后方</b> → 看近处模糊。矫正：戴<b>凸透镜</b>（先会聚，让像前移到视网膜上）。'},
+    {h:'理解逻辑链', d:'先判断<b>像落在哪</b>（前→近视，后→远视）→ 再看<b>怎么移</b>（前移→凸透镜会聚，后移→凹透镜发散）。别硬背，画个图就懂。'}
+  ],
+  dis:[{t:'易错点', rows:[
+    ['近视镜是', '凹透镜（发散）'],
+    ['远视/老花镜是', '凸透镜（会聚）'],
+    ['像在视网膜前', '近视，戴凹透镜'],
+    ['像在视网膜后', '远视，戴凸透镜']
+  ]}],
+  mem:[{h:'一句话总结', d:'"<b>近视像在前，凹镜发散移回来；远视像在后，凸镜会聚移回来。</b>"'}],
+  checks:[
+    {q:'近视眼看不清远处的物体，是因为像成在视网膜的（　）', type:'choice', opts:['前方，应戴凹透镜','后方，应戴凹透镜','前方，应戴凸透镜','后方，应戴凸透镜'], a:'A', e:'近视成像在视网膜前方，用凹透镜发散光线使像后移。'},
+    {q:'老花镜的镜片是（　）', type:'choice', opts:['凹透镜','凸透镜','平面镜','三棱镜'], a:'B', e:'远视（老花）成像在视网膜后方，用凸透镜会聚光线使像前移。'},
+    {q:'判断：人眼的晶状体相当于一个凹透镜。', type:'judge', a:'错', e:'晶状体和角膜共同相当于凸透镜，在视网膜上成倒立缩小的实像。'}
+  ]
+},
+{
+  id:'t19', t:'质量', tag:'物性 · 质量是物体的属性',
+  scene:'冰化成水、宇航员到了月球——东西变了吗？其实"所含物质的多少"一点没变，变的是状态和位置。',
+  und:[
+    {h:'质量的定义与单位', d:'质量：物体<b>所含物质的多少</b>，符号 m，国际单位 <b>kg</b>（1 t = 10³ kg，1 kg = 10³ g，1 g = 10³ mg）。'},
+    {h:'质量是物体的属性', d:'质量<b>不随位置、状态、温度、形状改变</b>：冰→水质量不变（状态变），上月球质量不变（位置变）。'},
+    {h:'天平的使用（左物右码）', d:'①放平：天平放在水平台面上；②归零：游码拨到零刻度线，调节<b>平衡螺母</b>使指针指在分度盘中央；③称量：<b>左盘放物体、右盘放砝码</b>，用镊子加减砝码（由大到小），必要时移动游码；④读数：砝码质量 + 游码示数；⑤整理：砝码归盒、游码归零。'},
+    {h:'天平使用注意', d:'<b>平衡螺母只能在测量前调</b>；潮湿物体、化学药品不能直接放托盘（放烧杯或纸上）；砝码要用镊子夹，不能用手。'}
+  ],
+  dis:[{t:'易错点', rows:[
+    ['质量与重力的区别', '质量是物质的多少（属性）；重力是地球的吸引（位置变则变）'],
+    ['游码读数', '读游码左端所对刻度'],
+    ['物码放反', '左码右物时：物体质量 = 砝码 − 游码'],
+    ['平衡螺母', '测量中不能再动（只能调游码）']
+  ]}],
+  mem:[{h:'一句话总结', d:'"<b>质量是属性，位置状态都不变；天平：放平、归零、左物右码、镊子夹。</b>"'}],
+  checks:[
+    {q:'质量为 1kg 的水结成冰后，质量（　）', type:'choice', opts:['变大','变小','不变','无法判断'], a:'C', e:'质量是物体的属性，状态改变但所含物质的多少不变，仍是 1kg。'},
+    {q:'用天平测量物体质量时，物体应放在（　）', type:'choice', opts:['左盘','右盘','哪盘都行','游码上'], a:'A', e:'左物右码：物体放左盘，砝码放右盘，读数=砝码+游码。'},
+    {q:'判断：把一块铁从地球带到月球，质量变小。', type:'judge', a:'错', e:'质量不随位置改变，铁块所含物质的多少没变。'}
+  ]
+},
+{
+  id:'t20', t:'密度', tag:'物性 · 物质的"身份证"',
+  scene:'铁块比木块"沉"、同样大小的铜块和铝块质量不同——为什么？因为不同物质的"疏密程度"不同，这就是密度。',
+  und:[
+    {h:'密度：单位体积的质量', d:'ρ = m/V。物理意义：单位体积内所含的质量。单位：<b>kg/m³</b>（主）、g/cm³；<b>1 g/cm³ = 10³ kg/m³</b>。<b>水的密度 1.0×10³ kg/m³ = 1 g/cm³</b>（常考）。'},
+    {h:'密度是物质的特性', d:'同种物质（同状态同温度）密度<b>相同</b>，与质量和体积<b>无关</b>——不能说"密度与质量成正比，与体积成反比"（ρ 是 m 和 V 的比值，由物质本身决定）。'},
+    {h:'密度的应用', d:'①<b>鉴别物质</b>：测密度与密度表对照；②<b>判断空心实心</b>：算出的密度小于材料密度→空心；③计算：m = ρV，V = m/ρ；④选材：飞机用密度小的铝合金（同体积更轻）。'},
+    {h:'温度对密度的影响', d:'质量不变时，热胀冷缩改变体积 → 密度改变（一般温度升高密度减小）；<b>水在 4℃ 时密度最大</b>（反常膨胀，冬天冰浮在水面）。'}
+  ],
+  dis:[{t:'易错点', rows:[
+    ['"密度与质量成正比"对吗', '错！同种物质密度是定值，与 m、V 无关'],
+    ['1 g/cm³ 等于多少 kg/m³', '10³ kg/m³（乘 1000）'],
+    ['水的密度', '1.0×10³ kg/m³（必背）'],
+    ['冰的密度比水', '小（冰浮在水面，0.9×10³ kg/m³）']
+  ]}],
+  mem:[{h:'一句话总结', d:'"<b>密度=质量÷体积，水是 1.0×10³ kg/m³；同种物质密度定，特性不是属性。</b>"'}],
+  checks:[
+    {q:'关于密度，下列说法正确的是（　）', type:'choice', opts:['密度与质量成正比','密度与体积成反比','密度是物质的特性，与质量和体积无关','同种物质密度一定相同，任何情况下都不变'], a:'C', e:'密度是物质本身的特性，由物质种类和状态决定，与 m、V 无关。'},
+    {q:'水的密度是 1.0×10³ kg/m³，它表示（　）', type:'choice', opts:['1m³ 水的质量是 1.0×10³ kg','1kg 水的体积是 1.0×10³ m³','1m³ 水的密度是 1.0×10³ kg','水的质量是 1.0×10³ kg'], a:'A', e:'密度表示单位体积的质量：1m³ 的水质量为 1.0×10³ kg。'},
+    {q:'判断：把铁块分成两块，每块的密度是原来的一半。', type:'judge', a:'错', e:'密度是物质的特性，与体积无关，分成两块后密度不变。'}
+  ]
+},
+{
+  id:'t21', t:'测量密度与密度应用', tag:'实验 · 先测什么后测什么',
+  scene:'怎么知道一块石头是不是真的？怎么知道牛奶里有没有掺水？测出密度，和"标准答案"一对比就知道。',
+  und:[
+    {h:'原理：ρ = m/V', d:'测质量用<b>天平</b>，测体积用<b>量筒</b>。'},
+    {h:'固体（不溶于水）：先质量后排水', d:'①天平测出质量 m；②量筒中放适量水，读出 V₁；③用细线拴住固体<b>浸没</b>水中，读出 V₂；④V = V₂ − V₁。<b>先测质量再测体积</b>（先测体积会沾水，质量不准）。'},
+    {h:'液体：差值法最准', d:'①测"烧杯+液体"总质量 m₁；②倒入量筒一部分，读出体积 V；③测"烧杯+剩余液体"质量 m₂；④液体密度 ρ = (m₁−m₂)/V。<b>理解为什么不用"先量筒后烧杯"：液体倒不干净会残留，误差大。</b>'},
+    {h:'密度与社会生活', d:'鉴别物质、盐水选种（密度大饱满）、判断空心实心、合金、农业配药、风（空气热胀冷缩密度变化形成流动）。'}
+  ],
+  dis:[{t:'易错点', rows:[
+    ['测固体密度先测什么', '先测质量（后测体积会沾水）'],
+    ['测液体密度最准的方法', '差值法（烧杯总质量−剩余质量）'],
+    ['量筒读数', '视线与凹液面最低处相平'],
+    ['排水法前提', '固体不溶于水、能浸没']
+  ]}],
+  mem:[{h:'一句话总结', d:'"<b>固体：先质量、后排水；液体：差值法（总−剩）最准。量筒读数看凹液面最低处。</b>"'}],
+  checks:[
+    {q:'用天平和量筒测石块密度，正确的操作顺序是（　）', type:'choice', opts:['先测体积后测质量','先测质量后测体积','先量筒后排水再称量','顺序随意'], a:'B', e:'先测质量，避免石块沾水使质量偏大。'},
+    {q:'测液体密度时，用"差值法"是为了（　）', type:'choice', opts:['减少液体残留带来的误差','让读数更整齐','加快实验速度','让量筒更干净'], a:'A', e:'差值法用"烧杯+液体总质量 − 剩余质量"，倒出的液体全部被量筒承接，残留不影响结果。'},
+    {q:'判断：量筒读数时，视线应与液面最高处相平。', type:'judge', a:'错', e:'视线应与凹液面最低处相平（俯视偏大、仰视偏小）。'}
+  ]
+}
+];
+
+/* 教材版本：人教版八上 + 苏科版八上（同一套知识按各自章节组织，进度通用） */
+const TOPIC_POOL_MAP = Object.fromEntries(TOPIC_POOL.map(t => [t.id, t]));
+const VERSIONS = [
+  { id:'renjiao-8up', name:'人教版 · 八年级上册', short:'人教', emoji:'📘', intro:'机械运动、声、物态变化、光、透镜、质量密度', units:[
+    { id:'u1', label:'第一单元', t:'机械运动', s:'运动和静止的相对性', e:'🏃', topics:['t01','t02','t03'] },
+    { id:'u2', label:'第二单元', t:'声现象', s:'听不见的世界', e:'🔊', topics:['t04','t05','t06'] },
+    { id:'u3', label:'第三单元', t:'物态变化', s:'冷热之间的六种变身', e:'❄️', topics:['t07','t08','t09','t10'] },
+    { id:'u4', label:'第四单元', t:'光现象', s:'看得见的道理', e:'💡', topics:['t11','t12','t13','t14','t15'] },
+    { id:'u5', label:'第五单元', t:'透镜及其应用', s:'让光听话的镜片', e:'🔍', topics:['t16','t17','t18'] },
+    { id:'u6', label:'第六单元', t:'质量与密度', s:'物质的"斤两"', e:'⚖️', topics:['t19','t20','t21'] }
+  ]},
+  { id:'suke-8up', name:'苏科版 · 八年级上册', short:'苏科', emoji:'📗', intro:'同一套知识按苏科版章节组织，进度与人教版通用', units:[
+    { id:'s1', label:'第一章', t:'声现象', s:'声音的世界', e:'🔊', topics:['t04','t05','t06'] },
+    { id:'s2', label:'第二章', t:'物态变化', s:'冷热变化', e:'❄️', topics:['t07','t09','t08','t10'] },
+    { id:'s3', label:'第三章', t:'光现象', s:'光的世界', e:'💡', topics:['t15','t11','t13','t12'] },
+    { id:'s4', label:'第四章', t:'光的折射 透镜', s:'折射与透镜', e:'🔍', topics:['t14','t16','t17','t18'] },
+    { id:'s5', label:'第五章', t:'物体的运动', s:'运动的世界', e:'🏃', topics:['t01','t03','t02'] },
+    { id:'s6', label:'第六章', t:'物质的物理属性', s:'物质的属性', e:'⚖️', topics:['t19','t20','t21'] }
+  ]}
+];
+VERSIONS.forEach(v => v.units.forEach(u => { u.topics = u.topics.map(id => TOPIC_POOL_MAP[id]); }));
+
+/* 物理量 · 公式速记卡（理解之后用来加速记忆） */
+const ELEMENTS = [
+  {n:1, symbol:'v = s/t', name:'速度', mass:'m/s（1 m/s = 3.6 km/h）', hint:'"单位时间内通过的路程"。比较快慢：路程相同比时间，时间相同比路程。'},
+  {n:2, symbol:'ρ = m/V', name:'密度', mass:'kg/m³（1 g/cm³ = 10³ kg/m³）', hint:'"单位体积的质量"，是物质的特性；水的密度 1.0×10³ kg/m³。'},
+  {n:3, symbol:'m', name:'质量', mass:'kg（1t=10³kg，1kg=10³g）', hint:'"物体所含物质的多少"，不随位置、状态、温度、形状改变。'},
+  {n:4, symbol:'340 m/s', name:'声速（15℃空气）', mass:'340 m/s', hint:'声音传播需要介质，真空不能传声；一般 v固>v液>v气。'},
+  {n:5, symbol:'3×10⁸ m/s', name:'光速（真空）', mass:'3×10⁸ m/s', hint:'光在真空中速度最大；光在同种均匀介质中沿直线传播。'},
+  {n:6, symbol:'s / t', name:'路程与时间', mass:'长度 m / 时间 s（1h=3600s）', hint:'路程：物体运动轨迹的长度；时间用停表测，小表盘读分、大表盘读秒。'},
+  {n:7, symbol:'L（m）', name:'长度单位阶梯', mass:'km→m→dm→cm→mm→μm→nm', hint:'每两级之间 10 倍（km→m 是 10³）；读数要估读到分度值下一位。'},
+  {n:8, symbol:'T（℃）', name:'温度', mass:'℃（冰 0℃ / 沸水 100℃）', hint:'温度计靠液体热胀冷缩；体温计有缩口，用前要甩。'},
+  {n:9, symbol:'f（Hz）', name:'频率', mass:'Hz（人耳 20~20000 Hz）', hint:'每秒振动次数，决定音调高低；频率越高音调越高。'},
+  {n:10, symbol:'V（m³）', name:'体积', mass:'m³（1L=1dm³=10⁻³m³）', hint:'量筒读数视线与凹液面最低处相平；排水法测固体体积。'},
+  {n:11, symbol:'凸透镜成像', name:'三区规律', mass:'u>2f 相机 / f<u<2f 投影 / u<f 放大镜', hint:'"一焦分虚实，二焦分大小；物近像远像变大"（成实像时）。'},
+  {n:12, symbol:'物态变化', name:'六种变化', mass:'熔化/汽化/升华吸热；凝固/液化/凝华放热', hint:'"三吸三放"：向气态走的吸热，向固态走的放热。'}
+];
+
+/* ============================================================
+   应用逻辑
+   ============================================================ */
+/* ---- 状态与存储 ---- */
+const LS_KEY = 'physWorkbench_v1';
+const REVIEW_DAYS = [2,4,7];
+function currentVersion(){ const id = state.settings.version || 'renjiao-8up'; return VERSIONS.find(v=>v.id===id) || VERSIONS[0]; }
+function curTopics(){ return currentVersion().units.flatMap(u => u.topics); }
+const TOPIC_META = {};
+VERSIONS.forEach(v => v.units.forEach(u => u.topics.forEach(t => { TOPIC_META[t.id] = { t:t, u:u, v:v }; })));
+const TOPIC_MAP = Object.fromEntries(VERSIONS.flatMap(v=>v.units).flatMap(u=>u.topics).map(t => [t.id, t]));
+
+function defaultState(){
+  return { version:1, created:Date.now(), updated:Date.now(), settings:{fontSize:16, version:'renjiao-8up'}, topics:{}, cards:{}, days:[] };
+}
+let state = null;
+try { state = JSON.parse(localStorage.getItem(LS_KEY)); } catch(e){ state = null; }
+if(!state || typeof state.topics !== 'object') state = defaultState();
+function save(){
+  state.updated = Date.now();
+  try { localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+  catch(e){ toast('⚠️ 进度保存失败：浏览器可能禁用了本地存储'); }
+}
+function topicState(id){
+  if(!state.topics[id]) state.topics[id] = { status:'new', studiedAt:null, masteredAt:null, best:0, attempts:0, reviews:{} };
+  return state.topics[id];
+}
+
+/* ---- 工具 ---- */
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function textOf(html){ const d=document.createElement('div'); d.innerHTML=html; return (d.textContent||'').trim(); }
+function dateStr(ts){ const d=new Date(ts||Date.now()); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function addDays(ts,n){ const d=new Date(ts); d.setDate(d.getDate()+n); return d.getTime(); }
+function touchDay(){ const arr = state.days || (state.days=[]); const ds=dateStr(); if(!arr.includes(ds)){ arr.push(ds); save(); } }
+function streakCount(){
+  const set = new Set(state.days||[]); let c=0; let d=new Date();
+  if(!set.has(dateStr(d.getTime()))) d = new Date(d.getTime()-86400000);
+  while(set.has(dateStr(d.getTime()))){ c++; d = new Date(d.getTime()-86400000); }
+  return c;
+}
+function masteredCount(){ return curTopics().filter(t => (state.topics[t.id]||{}).status==='mastered').length; }
+function knownCards(){ return ELEMENTS.filter(e => state.cards[e.symbol] && state.cards[e.symbol].known).length; }
+function toast(msg){
+  const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(()=> t.classList.remove('show'), 2600);
+}
+function speak(text){
+  if(!('speechSynthesis' in window)){ toast('当前浏览器不支持朗读'); return; }
+  try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang='zh-CN'; u.rate=0.92; speechSynthesis.speak(u); }catch(e){}
+}
+
+/* ---- 复习调度 ---- */
+function reviewStages(topicId){
+  const t = state.topics[topicId];
+  if(!t || !t.masteredAt) return null;
+  return REVIEW_DAYS.map(d => {
+    const r = t.reviews[d] || (t.reviews[d] = {done:false, doneAt:null});
+    return { day:d, done:r.done, doneAt:r.doneAt, due: dateStr(addDays(t.masteredAt,d)), overdue: dateStr() >= dateStr(addDays(t.masteredAt,d)) };
+  });
+}
+function dueReviewCount(){
+  let n=0;
+  for(const t of curTopics()){
+    const rs = reviewStages(t.id);
+    if(!rs) continue;
+    for(const r of rs) if(!r.done && r.overdue) n++;
+  }
+  return n;
+}
+
+/* ---- 弹窗 ---- */
+function modal(html, onOk){
+  const box=document.getElementById('modalBox'); box.innerHTML=html;
+  document.getElementById('mask').classList.add('show');
+  const ok=box.querySelector('[data-ok]');
+  if(ok && onOk) ok.addEventListener('click', ()=>{ closeModal(); onOk(); });
+}
+function closeModal(){ document.getElementById('mask').classList.remove('show'); document.getElementById('modalBox').innerHTML=''; }
+
+/* ---- 头部 & 导航 ---- */
+function updateHeader(){
+  const total=curTopics().length, m=masteredCount();
+  document.getElementById('hdrBar').style.width = (total? Math.round(m/total*100):0) + '%';
+  document.getElementById('hdrTxt').textContent = '已掌握 ' + m + '/' + total;
+  const due=dueReviewCount(), b=document.getElementById('revBadge');
+  if(due>0){ b.style.display='inline-flex'; b.textContent=due; } else { b.style.display='none'; }
+  document.documentElement.style.fontSize = (state.settings.fontSize||16) + 'px';
+  const vb = document.getElementById('verBadge');
+  if(vb) vb.textContent = currentVersion().short;
+  const hh = document.getElementById('hdrHint');
+  if(hh) hh.textContent = currentVersion().name;
+  const h=location.hash||'#/', tab = h.startsWith('#/review')?'review' : h.startsWith('#/cards')?'cards' : h.startsWith('#/data')?'data' : 'home';
+  document.querySelectorAll('#tabs a').forEach(a=> a.classList.toggle('active', a.dataset.tab===tab));
+}
+
+/* ---- 状态徽章 ---- */
+function statusChip(id){
+  const s=topicState(id).status;
+  if(s==='mastered') return '<span class="chip chip-mastered">✓ 已掌握</span>';
+  if(s==='studying') return '<span class="chip chip-studying">学习中</span>';
+  return '<span class="chip chip-new">未开始</span>';
+}
+function statusDot(s){ return s==='mastered' ? 'var(--ok)' : s==='studying' ? 'var(--warn)' : '#c9c2b0'; }
+
+/* ============================================================
+   视图：首页
+   ============================================================ */
+function renderHome(){
+  const q = (state.ui && state.ui.search) || '';
+  const cv = currentVersion();
+  let html = `
+  <div class="guide-banner">
+    <h2>🧲 ${cv.name} · 先看懂，再记牢</h2>
+    <p>每个知识点都按「生活场景 → 理解 → 辨析 → 记忆 → 闯关」走。先知道"为什么"，再记公式口诀；掌握后系统在第 2、4、7 天提醒你主动回忆。右上角 📖 可切换教材版本（人教/苏科），同一知识点进度通用。</p>
+    <div class="steps"><span>🏠 场景</span><span>🧠 理解</span><span>⚖️ 辨析</span><span>💡 记忆</span><span>🏆 闯关</span></div>
+  </div>
+  <div class="search-box"><span class="mag">🔍</span><input id="searchInp" placeholder="搜索知识点：化合价、氧气、燃烧…" value="${esc(q)}"></div>`;
+  for(const u of cv.units){
+    const list = u.topics.filter(t => !q || (t.t + t.tag + t.scene).includes(q));
+    const m = u.topics.filter(t => (state.topics[t.id]||{}).status==='mastered').length;
+    html += `<div class="card unit-card ${q?'open':''}">
+      <div class="unit-head" data-unit-toggle>
+        <div class="u-emoji">${u.e}</div>
+        <div class="u-info"><div class="u-title">${u.label||('第'+u.n+'单元')} · ${u.t}</div><div class="u-sub">${u.s}</div></div>
+        <div class="u-prog">${m}/${u.topics.length}</div>
+        <div class="chev">▾</div>
+      </div>
+      <div class="unit-body">${
+        list.map(t => `
+        <div class="topic-row" data-goto="#/topic/${t.id}">
+          <span class="dot" style="background:${statusDot((state.topics[t.id]||{}).status)}"></span>
+          <div class="t-main"><div class="t-title">${t.t}</div><div class="t-tag">${t.tag}</div></div>
+          ${statusChip(t.id)}
+          <span class="chev">›</span>
+        </div>`).join('') || '<div class="empty-tip">没有匹配的知识点</div>'
+      }</div>
+    </div>`;
+  }
+  document.getElementById('view').innerHTML = html;
+  const inp=document.getElementById('searchInp');
+  if(inp) inp.addEventListener('input', ()=>{
+    state.ui = state.ui || {}; state.ui.search = inp.value.trim();
+    renderHome();
+    const ni=document.getElementById('searchInp');
+    if(ni){ ni.focus(); ni.setSelectionRange(ni.value.length, ni.value.length); }
+  });
+}
+
+/* ============================================================
+   视图：知识点详情（五步学习流）
+   ============================================================ */
+function stepCard(n, cls, title, body, open){
+  return `<div class="card step-card ${cls} ${open?'open':''}">
+    <div class="sc-head" data-step-toggle>
+      <div class="num">${n}</div><div class="st">${title}</div><div class="chev">▾</div>
+    </div>
+    <div class="sc-body">${body}</div>
+  </div>`;
+}
+function quizHtml(id){
+  const t=TOPIC_MAP[id];
+  return t.checks.map((c,i)=>`
+    <div class="q-card" id="q-${id}-${i}">
+      <div class="q-t"><span class="qn">Q${i+1}</span>${c.q}</div>
+      ${ c.type==='choice'
+        ? c.opts.map((o,oi)=>`<div class="opt" data-opt="${i}" data-val="${String.fromCharCode(65+oi)}"><span class="o-key">${String.fromCharCode(65+oi)}</span><span>${o}</span></div>`).join('')
+        : c.type==='judge'
+          ? `<div class="row"><div class="opt" style="flex:1" data-opt="${i}" data-val="对">✔ 对</div><div class="opt" style="flex:1" data-opt="${i}" data-val="错">✘ 错</div></div>`
+          : `<input class="q-fill" data-fill="${i}" placeholder="输入答案" autocomplete="off">` }
+      <div class="q-explain" id="qe-${id}-${i}"></div>
+    </div>`).join('') +
+  `<div id="quizResult-${id}"></div>
+  <div class="row" style="flex-wrap:wrap;gap:8px">
+    <button class="btn btn-primary" data-submit="${id}">✅ 提交答案</button>
+    <button class="btn btn-ghost" data-retry="${id}">🔄 重做</button>
+    <button class="btn btn-ghost" data-goto="#/">📚 返回清单</button>
+  </div>`;
+}
+function renderTopic(hash){
+  const m = hash.match(/^#\/topic\/(\w+)(?:\?review=(\d))?/);
+  if(!m || !TOPIC_MAP[m[1]]){ renderHome(); return; }
+  const id=m[1], reviewStage=m[2]?parseInt(m[2]):null, t=TOPIC_MAP[id];
+  const v=currentVersion(); const u=v.units.find(x=>x.topics.some(y=>y.id===id)) || TOPIC_META[id].u;
+  const st=topicState(id);
+  if(st.status==='new'){ st.status='studying'; st.studiedAt=Date.now(); save(); }
+  touchDay();
+  const html = `
+  <div class="crumb"><a href="#/">← 学习</a><span>›</span><span>${v.short} · ${u.label||('第'+u.n+'单元')} · ${u.t}</span></div>
+  <div class="topic-hero">
+    <div class="meta" id="heroMeta">${statusChip(id)}${reviewStage?'<span class="chip chip-review">🔁 第 '+reviewStage+' 天复习</span>':''}<span class="chip chip-new">${t.tag}</span></div>
+    <h1>${t.t}</h1>
+  </div>
+  ${reviewStage ? `<div class="review-banner">🔁 <b>回忆模式（第 ${reviewStage} 天）</b>：先凭记忆做闯关题，再展开下面的内容对照。全部答完才算完成本次复习。</div>` : ''}
+  ${stepCard('01','step-1','生活场景 · 先看"它就在身边"', `<div class="scene-box"><span class="lb">🏠 生活场景</span>${t.scene}</div>`, !reviewStage)}
+  ${stepCard('02','step-2','理解 · 为什么是这样', t.und.map((x,i)=>`<div class="und-item"><div class="idx">${i+1}</div><div><div class="u-t">${x.h}</div><div class="u-d">${x.d}</div></div></div>`).join(''), !reviewStage)}
+  ${stepCard('03','step-3','辨析 · 别踩这些坑', t.dis? t.dis.map(d=>`<div class="dis-title">⚖️ ${d.t}</div><table class="dis-table">${d.rows.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</table>`).join('') : '<div class="muted">本知识点没有特别需要辨析的坑</div>', !reviewStage)}
+  ${stepCard('04','step-4','记忆 · 理解之后才上口诀', t.mem.map(x=>`<div class="mem-card"><div class="m-h">💡 ${x.h}<button class="spk" data-speak="${esc(textOf(x.d))}">🔊 朗读</button></div><div class="m-d">${x.d}</div></div>`).join(''), !reviewStage)}
+  ${stepCard('05','step-5','闯关 · 检验自己', quizHtml(id), true)}
+  `;
+  document.getElementById('view').innerHTML = html;
+  updateHeader();
+}
+
+/* ---- 判卷 ---- */
+function checkAnswer(c, given){
+  if(c.type==='fill'){ const acc=[c.a].concat(c.accept||[]).map(x=>String(x).toLowerCase().replace(/\s+/g,'')); return acc.includes(String(given).toLowerCase().replace(/\s+/g,'')); }
+  return String(given) === String(c.a);
+}
+function markOptions(card, c){
+  card.querySelectorAll('[data-opt]').forEach(o=>{
+    if(o.dataset.val===c.a) o.classList.add('correct');
+    else if(o.classList.contains('sel')) o.classList.add('wrong');
+    o.classList.add('locked');
+  });
+}
+function gradeTopic(topicId){
+  const hm = location.hash.match(/review=(\d)/);
+  const reviewStage = hm ? parseInt(hm[1]) : null;
+  const t = TOPIC_MAP[topicId], st = topicState(topicId);
+  let score=0, unanswered=false;
+  t.checks.forEach((c,i)=>{
+    const card=document.getElementById('q-'+topicId+'-'+i);
+    if(!card) return;
+    const expl=document.getElementById('qe-'+topicId+'-'+i);
+    let given='';
+    if(c.type==='choice'||c.type==='judge'){ const sel=card.querySelector('[data-opt].sel'); given = sel? sel.dataset.val : ''; }
+    else { const inp=card.querySelector('[data-fill]'); given = inp? inp.value.trim() : ''; }
+    if(!given){ unanswered=true; expl.innerHTML='<b class="no">⚠ 未作答</b>，请先选择/填写答案。'; expl.classList.add('show'); return; }
+    if(checkAnswer(c, given)){ score++; expl.innerHTML='<b class="ok">✓ 答对了！</b> '+c.e; expl.classList.add('show'); }
+    else { expl.innerHTML='<b class="no">✗ 答错了，正确答案：'+c.a+'。</b> '+c.e; expl.classList.add('show'); markOptions(card, c); }
+  });
+  if(unanswered){ toast('还有题目没作答哦'); return; }
+  const ratio=score/t.checks.length;
+  st.attempts=(st.attempts||0)+1; st.best=Math.max(st.best||0, ratio);
+  const box=document.getElementById('quizResult-'+topicId);
+  let msg='';
+  if(reviewStage){
+    if(ratio>=0.5){
+      st.reviews[reviewStage] = {done:true, doneAt:Date.now()};
+      msg=`<div class="quiz-result pass">✅ 第 ${reviewStage} 天复习完成！</div>
+      <div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn btn-primary" data-goto="#/review">返回复习中心</button></div>`;
+      toast('第 '+reviewStage+' 天复习完成 🎉');
+    } else {
+      msg=`<div class="quiz-result fail">⚠️ 正确率 ${Math.round(ratio*100)}%，不足一半。<br>本次复习保留，建议先展开上面的内容再看一遍，然后「重做」。</div>`;
+      toast('正确率偏低，复习顺延');
+    }
+  } else {
+    if(!st.masteredAt && ratio>=0.8){
+      st.status='mastered'; st.masteredAt=Date.now();
+      st.reviews={2:{done:false,doneAt:null},4:{done:false,doneAt:null},7:{done:false,doneAt:null}};
+      msg=`<div class="quiz-result pass">🎉 恭喜掌握「${t.t}」！<br>第 2、4、7 天系统会提醒你回来复习。</div>`;
+      toast('🎉 已掌握！');
+    } else if(st.masteredAt){
+      msg=`<div class="quiz-result pass">保持得不错，本次正确率 ${Math.round(ratio*100)}%。</div>`;
+    } else {
+      msg=`<div class="quiz-result fail">正确率 ${Math.round(ratio*100)}% ，还差一点点。<br>看看每题的解析，再「重做」一次。</div>`;
+    }
+  }
+  if(box) box.innerHTML = msg;
+  save();
+  const meta=document.getElementById('heroMeta');
+  if(meta) meta.innerHTML = statusChip(topicId) + (reviewStage?'<span class="chip chip-review">🔁 第 '+reviewStage+' 天复习</span>':'') + '<span class="chip chip-new">'+t.tag+'</span>';
+  updateHeader();
+}
+
+/* ============================================================
+   视图：复习中心
+   ============================================================ */
+function renderReview(){
+  const due=[], upcoming=[], done=[];
+  for(const t of curTopics()){
+    const st=state.topics[t.id];
+    if(!st || !st.masteredAt) continue;
+    const rs=reviewStages(t.id);
+    const dueStages=rs.filter(r=>!r.done && r.overdue);
+    if(dueStages.length) due.push({t, rs, first:dueStages[0]});
+    else { const nd=rs.find(r=>!r.done); if(nd) upcoming.push({t, nd}); else done.push(t); }
+  }
+  let html=`
+  <div class="review-hero">
+    <h2>🔁 主动回忆复习</h2>
+    <p>掌握后的第 2、4、7 天回来：先凭记忆答题，再对照答案。正确率不足一半，复习自动顺延。</p>
+  </div>
+  <div class="section-title"><span class="bar"></span>今天要复习（${due.length}）</div>`;
+  if(!due.length) html+=`<div class="card"><div class="empty-emoji">🎉</div><div class="empty-tip">今天没有到期的复习任务。<br>学新知识并闯关通过后，这里会自动安排第 2/4/7 天复习。</div></div>`;
+  for(const d of due){
+    const dots=d.rs.map(r=>`<span class="r-dot ${r.done?'done':(r.overdue?'due':'wait')}">${r.day}</span>`).join('');
+    html+=`<div class="r-item">
+      <div class="r-main"><div class="r-title">${d.t.t}</div><div class="r-sub">第 ${d.first.day} 天复习 · ${d.first.due} 到期</div><div class="r-days" style="margin-top:6px">${dots}</div></div>
+      <button class="btn btn-accent btn-sm" data-goto="#/topic/${d.t.id}?review=${d.first.day}">开始回忆</button>
+    </div>`;
+  }
+  html+=`<div class="section-title"><span class="bar"></span>即将到来（${upcoming.length}）</div>`;
+  if(!upcoming.length) html+='<div class="card"><div class="empty-tip">暂无</div></div>';
+  for(const u of upcoming){
+    html+=`<div class="r-item">
+      <div class="r-main"><div class="r-title">${u.t.t}</div><div class="r-sub">第 ${u.nd.day} 天复习 · ${u.nd.due} 到期</div></div>
+      <button class="btn btn-ghost btn-sm" data-goto="#/topic/${u.t.id}?review=${u.nd.day}">提前复习</button>
+    </div>`;
+  }
+  if(done.length){
+    html+=`<div class="section-title"><span class="bar"></span>复习全部完成（${done.length}）</div>`;
+    html+=done.map(t=>`<div class="r-item"><div class="r-main"><div class="r-title">${t.t}</div><div class="r-sub">✓ 第 2/4/7 天复习都已完成</div></div></div>`).join('');
+  }
+  document.getElementById('view').innerHTML=html;
+  updateHeader();
+}
+
+/* ============================================================
+   视图：元素记忆卡
+   ============================================================ */
+let cardMode='name2symbol', cardIdx=0, cardFlipped=false;
+function renderCards(){
+  const e=ELEMENTS[cardIdx];
+  const known=knownCards(), total=ELEMENTS.length;
+  const front = cardMode==='name2symbol'
+    ? `<div class="sym">${e.name}</div><div class="mode-tip">对应的公式是？点卡片翻面</div>`
+    : `<div class="sym">${e.symbol}</div><div class="mode-tip">这是什么物理量？点卡片翻面</div>`;
+  const back = `<div class="b-name">${e.symbol} · ${e.name}</div>
+    <div class="b-sub">原子序数 ${e.n} · 相对原子质量约 ${e.mass}</div>
+    <div class="b-hint">🧠 ${e.hint}</div>
+    <button class="spk" data-speak="${esc(e.hint)}" style="margin-top:12px">🔊 听助记</button>`;
+  let html=`
+  <div class="section-title"><span class="bar"></span>物理量 · 公式速记卡</div>
+  <div class="card">
+    <div class="card-prog"><span style="font-size:13px;font-weight:700">已认 ${known}/${total}</span><div class="bar"><i style="width:${Math.round(known/total*100)}%"></i></div></div>
+    <div class="row" style="gap:6px">
+      <button class="btn btn-soft btn-sm" data-cardmode="${cardMode==='name2symbol'?'symbol2name':'name2symbol'}">🔄 ${cardMode==='name2symbol'?'改为：看公式想名称':'改为：看名称想公式'}</button>
+    </div>
+    <div class="flip-scene">
+      <div class="flip-card ${cardFlipped?'flipped':''}" id="flipCard" data-flip>
+        <div class="flip-face flip-front">${front}</div>
+        <div class="flip-face flip-back">${back}</div>
+      </div>
+    </div>
+    <div class="row spread" style="margin-bottom:10px">
+      <button class="btn btn-ghost btn-sm" data-cardnav="prev">‹ 上一张</button>
+      <span class="muted" style="font-size:13px">${cardIdx+1} / ${total}</span>
+      <button class="btn btn-ghost btn-sm" data-cardnav="next">下一张 ›</button>
+    </div>
+    <div class="row" style="gap:10px">
+      <button class="btn btn-soft" style="flex:1" data-known>✔ 认识了</button>
+      <button class="btn btn-ghost" style="flex:1" data-unknown>还没记住</button>
+    </div>
+  </div>
+  <div class="section-title"><span class="bar"></span>全部元素（点击跳转）</div>
+  <div class="grid-cards">${
+    ELEMENTS.map((x,i)=>`<div class="mini-card ${state.cards[x.symbol]&&state.cards[x.symbol].known?'done':''}" data-cardgoto="${i}">
+      <div class="m-sym">${x.symbol}</div><div class="m-name">${x.name}${x.n}</div>
+    </div>`).join('')
+  }</div>`;
+  document.getElementById('view').innerHTML=html;
+  updateHeader();
+}
+function cardMark(known){
+  const e=ELEMENTS[cardIdx];
+  state.cards[e.symbol]={known:known};
+  save();
+  if(cardIdx<ELEMENTS.length-1){ cardIdx++; cardFlipped=false; renderCards(); }
+  else { renderCards(); toast('全部过完一轮！再看看有没有标黄的'); }
+}
+
+/* ============================================================
+   视图：我的数据
+   ============================================================ */
+function exportState(){
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download='化学记忆进度_'+dateStr()+'.json';
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 600);
+  toast('已导出进度文件 📤');
+}
+function importFile(file){
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const data=JSON.parse(r.result);
+      if(!data || typeof data!=='object' || typeof data.topics!=='object') throw new Error('bad');
+      modal(`<h3>导入进度？</h3><p>导入后会<b>覆盖当前全部进度</b>。如果当前有进度，建议先导出备份。</p><div class="row"><button class="btn btn-ghost" data-cancel>取消</button><button class="btn btn-primary" data-ok>确认导入</button></div>`, ()=>{
+        state=data; save(); toast('导入成功 ✅'); route(); updateHeader();
+      });
+    }catch(e){ toast('文件格式不对，请选择本工具导出的 JSON 文件'); }
+  };
+  r.readAsText(file);
+}
+function confirmReset(kind){
+  if(kind==='progress'){
+    modal(`<h3>清空学习进度？</h3><p>所有知识点的学习记录、复习安排都会被删除，<b>不可恢复</b>。建议先导出备份。</p><div class="row"><button class="btn btn-ghost" data-cancel>取消</button><button class="btn btn-danger" data-ok>确认清空</button></div>`, ()=>{
+      state.topics={}; state.days=[]; save(); toast('已清空，随时可以从 0 开始 🧹'); route(); updateHeader();
+    });
+  } else {
+    modal(`<h3>恢复出厂？</h3><p>删除全部数据（学习进度、元素卡记录），回到第一次打开的状态。字号设置会保留。</p><div class="row"><button class="btn btn-ghost" data-cancel>取消</button><button class="btn btn-danger" data-ok>确认重置</button></div>`, ()=>{
+      const fz=state.settings.fontSize;
+      state=defaultState(); state.settings.fontSize=fz; save();
+      toast('已恢复出厂 ♻️'); route(); updateHeader();
+    });
+  }
+}
+function renderData(){
+  const m=masteredCount(), total=curTopics().length;
+  let doneRev=0, schedRev=0;
+  for(const t of curTopics()){ const rs=reviewStages(t.id); if(rs){ rs.forEach(r=>{ schedRev++; if(r.done) doneRev++; }); } }
+  const html=`
+  <div class="section-title"><span class="bar"></span>我的数据</div>
+  <div class="stat-grid">
+    <div class="stat"><div class="v">${m}/${total}</div><div class="l">已掌握知识点</div></div>
+    <div class="stat"><div class="v">${dueReviewCount()}</div><div class="l">今天待复习</div></div>
+    <div class="stat"><div class="v">${streakCount()}</div><div class="l">连续学习天数</div></div>
+    <div class="stat"><div class="v">${knownCards()}/${ELEMENTS.length}</div><div class="l">公式卡已认</div></div>
+  </div>
+  <div class="section-title"><span class="bar"></span>进度数据（随时从 0 开始 · 换设备不丢）</div>
+  <div class="card">
+    <div class="row" style="flex-wrap:wrap;gap:8px">
+      <button class="btn btn-soft" data-export>📤 导出进度</button>
+      <button class="btn btn-ghost" data-import>📥 导入进度</button>
+      <input type="file" id="importFile" accept=".json,application/json" style="display:none">
+    </div>
+    <p class="muted" style="font-size:12.5px;margin:10px 0 0">数据保存在当前浏览器里。换手机/电脑：先「导出进度」得到 JSON 文件 → 新设备打开本页面 → 「导入进度」。清空数据前建议先导出备份。</p>
+  </div>
+  <div class="card danger-zone">
+    <div class="dz-t">⚠️ 危险操作区</div>
+    <p class="muted" style="font-size:13px;margin:8px 0 12px">「清空学习进度」只删学习记录（保留字号设置）；「恢复出厂」删除全部数据。</p>
+    <div class="row" style="flex-wrap:wrap;gap:8px">
+      <button class="btn btn-danger" data-reset>🧹 清空学习进度</button>
+      <button class="btn btn-danger" data-factory>♻️ 恢复出厂</button>
+    </div>
+  </div>
+  <div class="section-title"><span class="bar"></span>使用说明</div>
+  <div class="card">
+    <details class="acc" open><summary>📖 怎么用这个工作台</summary>
+      <p style="font-size:13.5px;color:#4b4e55;margin:0 0 8px">${GUIDE.rhythm}</p>
+      <ol style="margin:0;padding-left:20px;font-size:13.5px;color:#4b4e55">${GUIDE.points.map(p=>`<li style="margin-bottom:8px"><b>${p[0]}</b>：${p[1]}</li>`).join('')}</ol>
+    </details>
+    <details class="acc"><summary>🧠 为什么是"先理解再记忆"</summary>
+      <p style="font-size:13.5px;color:#4b4e55;margin:0">初二物理是理科中的理科，公式和结论背后全是"为什么"。死记公式，题目一变就懵。这个工作台用<b>生活场景</b>让你看见物理在身边，用<b>实验和模型</b>讲清原理（放大法、等效替代法、理想实验法），用<b>辨析</b>避开高频坑，最后才用速记卡加速记忆——理解在前，记忆在后，间隔复习兜底。</p>
+    </details>
+    <details class="acc"><summary>🗓️ 9 月开学前怎么用</summary>
+      <p style="font-size:13.5px;color:#4b4e55;margin:0">每周学 2～3 个知识点，按章节顺序来。先从<b>机械运动、声现象、温度</b>这些生活里最常见的内容开始（最好懂、最容易建立信心）。公式速记卡每天 5 分钟，把速度、密度、单位换算先混个脸熟，开学后不慌。</p>
+    </details>
+    <details class="acc"><summary>📚 教材版本怎么切换</summary>
+      <p style="font-size:13.5px;color:#4b4e55;margin:0">点右上角 <b>📖</b> 按钮切换版本。当前内置：<b>人教版八年级上册</b>（21 个知识点，通用最广）和 <b>苏科版八年级上册</b>（江苏等地，同一套知识按苏科版章节组织）。切换版本<b>不丢进度</b>（同一知识点进度通用）。如需沪科版/北师大版/教科版，告诉我版本即可补充。</p>
+    </details>
+    <details class="acc"><summary>🔒 数据在哪，安全吗</summary>
+      <p style="font-size:13.5px;color:#4b4e55;margin:0">数据只存在你打开这个文件的浏览器本地（localStorage），不上传任何服务器。介意的话可以定期「导出进度」备份。隐私零风险。</p>
+    </details>
+  </div>`;
+  document.getElementById('view').innerHTML=html;
+  document.getElementById('importFile').addEventListener('change', e=>{ if(e.target.files[0]) importFile(e.target.files[0]); e.target.value=''; });
+  updateHeader();
+}
+
+/* ============================================================
+   版本选择器
+   ============================================================ */
+function openVersionPicker(){
+  const cv = currentVersion();
+  const cards = VERSIONS.map(v => `
+    <div class="r-item" style="cursor:pointer;${v.id===cv.id?'border-color:var(--brand);background:var(--brand-soft);':''}" data-ver="${v.id}">
+      <div class="u-emoji" style="font-size:22px;width:40px;height:40px;border-radius:10px;background:var(--brand-soft);display:flex;align-items:center;justify-content:center;flex-shrink:0">${v.emoji}</div>
+      <div class="r-main"><div class="r-title">${v.name}${v.id===cv.id?'　<span class="chip chip-mastered">当前</span>':''}</div><div class="r-sub">${v.intro} · ${v.units.reduce((a,u)=>a+u.topics.length,0)} 个知识点</div></div>
+    </div>`).join('');
+  modal(`<h3>📖 切换教材版本</h3><p>选择正在学的教材。各版本的学习进度独立保存，切换不影响已有进度。</p>${cards}`, null);
+}
+
+/* ============================================================
+   路由与事件
+   ============================================================ */
+function route(){
+  const h=location.hash || '#/';
+  if(h.startsWith('#/topic/')) renderTopic(h);
+  else if(h.startsWith('#/review')) renderReview();
+  else if(h.startsWith('#/cards')) renderCards();
+  else if(h.startsWith('#/data')) renderData();
+  else renderHome();
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange', route);
+
+document.addEventListener('click', e=>{
+  const g=e.target.closest('[data-goto]'); if(g){ location.hash=g.dataset.goto; return; }
+  const sp=e.target.closest('[data-speak]'); if(sp){ speak(sp.dataset.speak); return; }
+  const fl=e.target.closest('[data-flip]'); if(fl){ fl.closest('.flip-card').classList.toggle('flipped'); return; }
+  const stt=e.target.closest('[data-step-toggle]'); if(stt){ stt.closest('.step-card').classList.toggle('open'); return; }
+  const ut=e.target.closest('[data-unit-toggle]'); if(ut){ ut.closest('.unit-card').classList.toggle('open'); return; }
+  const opt=e.target.closest('[data-opt]'); if(opt){ const card=opt.closest('.q-card'); if(!card.classList.contains('locked')){ card.querySelectorAll('[data-opt]').forEach(o=>o.classList.remove('sel')); opt.classList.add('sel'); } return; }
+  const sub=e.target.closest('[data-submit]'); if(sub){ gradeTopic(sub.dataset.submit); return; }
+  const ret=e.target.closest('[data-retry]'); if(ret){ route(); return; }
+  const mode=e.target.closest('[data-cardmode]'); if(mode){ cardMode=mode.dataset.cardmode; cardFlipped=false; renderCards(); return; }
+  const nav=e.target.closest('[data-cardnav]'); if(nav){ cardIdx=(cardIdx+(nav.dataset.cardnav==='prev'?-1:1)+ELEMENTS.length)%ELEMENTS.length; cardFlipped=false; renderCards(); return; }
+  const cg=e.target.closest('[data-cardgoto]'); if(cg){ cardIdx=parseInt(cg.dataset.cardgoto); cardFlipped=false; renderCards(); return; }
+  const kn=e.target.closest('[data-known]'); if(kn){ cardMark(true); return; }
+  const unk=e.target.closest('[data-unknown]'); if(unk){ cardMark(false); return; }
+  const ex=e.target.closest('[data-export]'); if(ex){ exportState(); return; }
+  const im=e.target.closest('[data-import]'); if(im){ document.getElementById('importFile').click(); return; }
+  const vp=e.target.closest('[data-ver]'); if(vp){ state.settings.version=vp.dataset.ver; save(); closeModal(); toast('已切换：'+currentVersion().name); route(); updateHeader(); return; }
+  const rs=e.target.closest('[data-reset]'); if(rs){ confirmReset('progress'); return; }
+  const fc=e.target.closest('[data-factory]'); if(fc){ confirmReset('factory'); return; }
+});
+document.getElementById('mask').addEventListener('click', e=>{ if(e.target.id==='mask') closeModal(); });
+document.getElementById('verBtn').addEventListener('click', openVersionPicker);
+document.getElementById('fontMinus').addEventListener('click', ()=>{ state.settings.fontSize=Math.max(13,(state.settings.fontSize||16)-1); save(); updateHeader(); });
+document.getElementById('fontPlus').addEventListener('click', ()=>{ state.settings.fontSize=Math.min(22,(state.settings.fontSize||16)+1); save(); updateHeader(); });
+
+/* ---- 启动 ---- */
+if(!location.hash) location.hash='#/';
+updateHeader();
+route();
+</script>
+</body>
+</html>
